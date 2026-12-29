@@ -1,0 +1,26 @@
+---
+/**
+ * An optional image in a wrapper that is always rendered. Images are plain
+ * `{ src, alt }` strings (a `public/` path or a URL), so an edit is a data
+ * change, with no asset import to swap.
+ */
+interface Props {
+  image?: { src: string; alt: string };
+  class?: string;
+  /** Above the fold: load eagerly. */
+  eager?: boolean;
+}
+
+// The rest is the caller's style scope (its data-astro-cid attribute). Astro
+// hands it to a child component as a prop, and it has to land on the wrapper:
+// every caller styles this wrapper by the class it passes, from scoped CSS.
+const { image, class: className = '', eager = false, ...scope } = Astro.props;
+---
+
+<div class:list={['sec-media', className]} {...scope}>
+  {
+    image && (
+      <img src={image.src} alt={image.alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+    )
+  }
+</div>

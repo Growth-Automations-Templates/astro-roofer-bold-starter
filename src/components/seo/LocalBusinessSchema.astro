@@ -1,0 +1,14 @@
+---
+/**
+ * The business markup (schema.org JSON-LD), built from site.config.ts by
+ * src/facts/facts.ts `businessSchema`: the business type, contact details,
+ * structured opening hours, service area, services, logo and social profiles.
+ * A fact the site doesn't have is left out, never sent empty.
+ */
+import { siteConfig } from '../../site.config';
+import { businessSchema } from '../../facts/facts';
+
+const schema = businessSchema(siteConfig, Astro.site);
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(schema, null, 2)} />

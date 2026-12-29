@@ -1,0 +1,121 @@
+---
+import type { SectionData } from './schemas';
+import SectionHead from './parts/SectionHead.astro';
+import Media from './parts/Media.astro';
+
+interface Props {
+  data: SectionData<'steps'>;
+  variant: string;
+  tone?: string;
+}
+
+const { data, variant, tone = 'default' } = Astro.props;
+---
+
+<section class:list={['sec', 'steps', `steps--${variant}`, tone !== 'default' && `tone--${tone}`]}>
+  <div class="container">
+    <SectionHead
+      heading={data.heading}
+      headingAccent={data.heading_accent}
+      subheading={data.subheading}
+    />
+    <ol class="steps__list">
+      {
+        data.steps.map((step, i) => (
+          <li class="steps__item">
+            <Media image={step.image} class="steps__media" />
+            <span class="steps__number" aria-hidden="true">
+              {i + 1}
+            </span>
+            <h3 class="steps__title">{step.title}</h3>
+            <p class="steps__text" hidden={!step.text}>
+              {step.text}
+            </p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+  {/* Section photo: the last child, so the container stays ./div (tagger 2026-11-27 §1). */}
+  <Media image={data.image} class="steps__photo" />
+</section>
+
+<style>
+  .steps__list {
+    list-style: none;
+    padding: 0;
+    margin-top: var(--space-10);
+    display: grid;
+    gap: var(--space-8);
+  }
+  .steps__number {
+    display: inline-flex;
+    width: 2.5rem;
+    height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-weight: 700;
+  }
+  .steps__title {
+    font-size: var(--text-xl);
+    margin: var(--space-3) 0 var(--space-2);
+  }
+  @media (min-width: 768px) {
+    .steps--cards .steps__list {
+      grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    }
+  }
+  .steps--cards .steps__item {
+    padding: var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+  }
+  /* timeline: a vertical rule joins the numbered steps */
+  .steps--timeline .steps__list {
+    position: relative;
+    max-width: 44rem;
+    padding-left: var(--space-16);
+  }
+  .steps--timeline .steps__list::before {
+    content: '';
+    position: absolute;
+    left: 1.25rem;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    width: 2px;
+    background: var(--color-border);
+  }
+  .steps--timeline .steps__item {
+    position: relative;
+  }
+  .steps--timeline .steps__number {
+    position: absolute;
+    left: calc(var(--space-16) * -1);
+    top: 0;
+  }
+  .steps--timeline .steps__title {
+    margin-top: var(--space-1);
+  }
+
+  /* steps[].image: shown in cards only */
+  .steps__media {
+    display: none;
+  }
+  .steps--cards .steps__media:has(img) {
+    display: block;
+    margin: calc(var(--space-6) * -1) calc(var(--space-6) * -1) var(--space-5);
+  }
+  .steps--cards .steps__media :global(img) {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+  }
+  /* split: the list runs as a timeline beside the section photo */
+  .steps--split .steps__list {
+    gap: var(--space-6);
+  }
+</style>

@@ -1,0 +1,36 @@
+---
+import type { SectionData } from './schemas';
+import Prose from './parts/Prose.astro';
+
+interface Props {
+  data: SectionData<'text'>;
+  variant: string;
+  tone?: string;
+}
+
+const { data, variant, tone = 'default' } = Astro.props;
+---
+
+<section
+  class:list={[
+    'sec',
+    'text-section',
+    `text-section--${variant}`,
+    tone !== 'default' && `tone--${tone}`,
+  ]}
+>
+  <div class="container text-section__inner">
+    <h2 class="sec-heading" hidden={!data.heading}>{data.heading}</h2>
+    <Prose markdown={data.body} />
+  </div>
+</section>
+
+<style>
+  .text-section__inner {
+    max-width: 48rem;
+  }
+  .text-section--centered .text-section__inner {
+    margin: 0 auto;
+    text-align: center;
+  }
+</style>

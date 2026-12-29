@@ -1,0 +1,348 @@
+---
+import { siteConfig } from '../../site.config';
+import ThemeToggle from '@components/common/ThemeToggle.astro';
+
+const { navigation, name, contact, logo } = siteConfig;
+const currentPath = Astro.url.pathname;
+// Both phone buttons sit in a wrapper that is always rendered, and the link
+// inside it is too, empty when there is no phone. Clearing the phone in the
+// CMS hides the button without changing the DOM, and a site with no phone
+// can add one later (SECTION-CONTRACT 7.5b: the same DOM whatever the data).
+const tel = contact.phone.replace(/[^\d+]/g, '');
+---
+
+<header class="site-header">
+  <div class="header-container">
+    <!-- Logo -->
+    <a href="/" class="header-logo" aria-label={`${name} - Go to homepage`}>
+      {
+        /* The site's logo (siteConfig.logo). Its wrapper is always rendered, so
+          setting or clearing the logo never changes the header's DOM. With no
+          logo the header shows the name only. */
+      }
+      <span class="logo-image-wrapper">
+        {
+          logo.src && (
+            <img src={logo.src} alt={logo.alt} height="40" class="logo-image" loading="eager" />
+          )
+        }
+      </span>
+      <span class="logo-text">{name}</span>
+    </a>
+
+    <!-- Desktop Navigation -->
+    <nav class="header-nav" aria-label="Main navigation">
+      <ul class="nav-list">
+        {
+          navigation.map((link) => (
+            <li>
+              <a href={link.href} class:list={['nav-link', { active: currentPath === link.href }]}>
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <!-- Header Actions -->
+    <div class="header-actions">
+      <ThemeToggle />
+      <span class="header-cta-wrap" hidden={!contact.phone}>
+        <a href={`tel:${tel}`} class="btn btn-primary header-cta">
+          {contact.phone}
+        </a>
+      </span>
+    </div>
+
+    <!-- Mobile Menu Button -->
+    <button
+      class="mobile-menu-btn"
+      aria-label="Toggle menu"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+    >
+      <span class="menu-icon"></span>
+    </button>
+  </div>
+
+  <!-- Mobile Menu -->
+  <div id="mobile-menu" class="mobile-menu" aria-hidden="true">
+    <nav aria-label="Mobile navigation">
+      <ul class="mobile-nav-list">
+        {
+          navigation.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                class:list={['mobile-nav-link', { active: currentPath === link.href }]}
+              >
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <span class="mobile-cta-wrap" hidden={!contact.phone}>
+        <a href={`tel:${tel}`} class="btn btn-primary mobile-cta">
+          {contact.phone}
+        </a>
+      </span>
+    </nav>
+  </div>
+</header>
+
+<style>
+  /* Logo Container */
+  .header-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+  }
+
+  /* Logo Image Wrapper */
+  .logo-image-wrapper {
+    display: flex;
+    flex-shrink: 0;
+    /* A plate behind a logo that cannot be read on the header's colour
+       (--logo-plate, set by the build). Transparent, and no padding, without it. */
+    background-color: var(--logo-plate, transparent);
+    padding: var(--logo-plate-padding, 0);
+    border-radius: 0.375rem;
+  }
+
+  .logo-image {
+    height: 40px;
+    width: auto;
+    display: block;
+  }
+
+  /* Logo Text */
+  .logo-text {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--color-header-text, var(--color-text));
+    white-space: nowrap;
+  }
+
+  /* With a logo, the name hides on small screens. */
+  .logo-image-wrapper:has(img) + .logo-text {
+    display: none;
+  }
+
+  @media (min-width: 640px) {
+    .logo-image-wrapper:has(img) + .logo-text {
+      display: block;
+    }
+  }
+
+  /* Larger logo on bigger screens */
+  @media (min-width: 768px) {
+    .logo-image {
+      height: 48px;
+    }
+
+    .logo-text {
+      font-size: 1.5rem;
+    }
+  }
+
+  /* Desktop Navigation */
+  .nav-list {
+    display: none;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    gap: 2rem;
+  }
+
+  @media (min-width: 768px) {
+    .nav-list {
+      display: flex;
+    }
+  }
+
+  .nav-link {
+    color: var(--color-header-text, var(--color-text));
+    font-weight: 500;
+    padding: 0.5rem 0;
+    position: relative;
+  }
+
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: var(--color-header-accent, var(--color-primary));
+    transition: width var(--transition-fast);
+  }
+
+  .nav-link:hover::after,
+  .nav-link.active::after {
+    width: 100%;
+  }
+
+  .nav-link.active {
+    color: var(--color-header-accent, var(--color-primary));
+  }
+
+  /* Header Actions */
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .header-cta {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    .header-cta {
+      display: inline-flex;
+    }
+  }
+
+  /* Mobile Menu Button */
+  .mobile-menu-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  @media (min-width: 768px) {
+    .mobile-menu-btn {
+      display: none;
+    }
+  }
+
+  .menu-icon {
+    position: relative;
+    width: 24px;
+    height: 2px;
+    background-color: var(--color-header-text, var(--color-text));
+    transition: background-color var(--transition-fast);
+  }
+
+  .menu-icon::before,
+  .menu-icon::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    width: 24px;
+    height: 2px;
+    background-color: var(--color-header-text, var(--color-text));
+    transition: transform var(--transition-fast);
+  }
+
+  .menu-icon::before {
+    top: -8px;
+  }
+
+  .menu-icon::after {
+    top: 8px;
+  }
+
+  .mobile-menu-btn[aria-expanded='true'] .menu-icon {
+    background-color: transparent;
+  }
+
+  .mobile-menu-btn[aria-expanded='true'] .menu-icon::before {
+    transform: rotate(45deg) translate(5px, 6px);
+  }
+
+  .mobile-menu-btn[aria-expanded='true'] .menu-icon::after {
+    transform: rotate(-45deg) translate(5px, -6px);
+  }
+
+  /* Mobile Menu */
+  .mobile-menu {
+    position: absolute;
+    top: var(--header-height);
+    left: 0;
+    right: 0;
+    background-color: var(--color-header-bg, var(--color-background));
+    border-bottom: 1px solid var(--color-header-border, var(--color-border));
+    padding: 1.5rem;
+    display: none;
+  }
+
+  .mobile-menu[aria-hidden='false'] {
+    display: block;
+  }
+
+  @media (min-width: 768px) {
+    .mobile-menu {
+      display: none !important;
+    }
+  }
+
+  .mobile-nav-list {
+    list-style: none;
+    margin: 0 0 1.5rem;
+    padding: 0;
+  }
+
+  .mobile-nav-link {
+    display: block;
+    padding: 0.75rem 0;
+    color: var(--color-header-text, var(--color-text));
+    font-weight: 500;
+    font-size: 1.125rem;
+    border-bottom: 1px solid var(--color-header-border, var(--color-border));
+  }
+
+  .mobile-nav-link.active {
+    color: var(--color-header-accent, var(--color-primary));
+  }
+
+  .mobile-cta {
+    width: 100%;
+    text-align: center;
+  }
+</style>
+
+<script>
+  // Mobile menu toggle.
+  //
+  // Bound on `astro:page-load`, not at module scope. This site ships
+  // ClientRouter (<ViewTransitions /> in BaseLayout), which swaps the DOM on
+  // navigation: a listener attached once at load belongs to a button that no
+  // longer exists after the first page change, and the menu silently stops
+  // opening. On a phone that means a visitor cannot reach the navigation at
+  // all from the second page onward.
+  //
+  // `astro:page-load` fires on the initial load as well as after every swap,
+  // so this is the whole lifecycle — no separate first-run call.
+  function initMobileMenu() {
+    const menuBtn = document.querySelector('.mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    if (!menuBtn || !mobileMenu) return;
+
+    menuBtn.addEventListener('click', () => {
+      const isExpanded = menuBtn.getAttribute('aria-expanded') === 'true';
+      menuBtn.setAttribute('aria-expanded', String(!isExpanded));
+      mobileMenu.setAttribute('aria-hidden', String(isExpanded));
+    });
+
+    // Close menu when clicking a link
+    mobileMenu.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        menuBtn.setAttribute('aria-expanded', 'false');
+        mobileMenu.setAttribute('aria-hidden', 'true');
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', initMobileMenu);
+</script>

@@ -1,0 +1,135 @@
+---
+/**
+ * Contact details come from siteConfig (one place to edit them for the whole
+ * site); only the heading, subheading and the two toggles are section data.
+ * Toggles hide their container rather than removing it, and each detail keeps
+ * its wrapper when empty, so the DOM never changes shape.
+ *
+ * The form posts to Netlify Forms (detected at deploy from the static HTML).
+ */
+import type { SectionData } from './schemas';
+import SectionHead from './parts/SectionHead.astro';
+import Media from './parts/Media.astro';
+import { siteConfig } from '../../site.config';
+import { hoursDisplay } from '../../facts/facts';
+
+interface Props {
+  data: SectionData<'contact'>;
+  variant: string;
+  tone?: string;
+}
+
+const { data, variant, tone = 'default' } = Astro.props;
+const { contact, hours } = siteConfig;
+const address = [
+  contact.address.street,
+  contact.address.city,
+  contact.address.state,
+  contact.address.zip,
+]
+  .filter(Boolean)
+  .join(', ');
+const tel = contact.phone.replace(/[^\d+]/g, '');
+// Readable hours from the rows, as in the footer. Display only.
+const hoursRows = hoursDisplay(hours, siteConfig.language);
+---
+
+<section
+  class:list={['sec', 'contact', `contact--${variant}`, tone !== 'default' && `tone--${tone}`]}
+>
+  <div class="container">
+    <SectionHead
+      heading={data.heading}
+      headingAccent={data.heading_accent}
+      subheading={data.subheading}
+    />
+    <div class="contact__grid">
+      <div class="contact__details">
+        <p class="contact__phone" hidden={!contact.phone}>
+          <a href={`tel:${tel}`}>{contact.phone}</a>
+        </p>
+        <p class="contact__email" hidden={!contact.email}>
+          <a href={`mailto:${contact.email}`}>{contact.email}</a>
+        </p>
+        <address class="contact__address" hidden={!address}>{address}</address>
+        <ul class="contact__hours" hidden={hoursRows.length === 0}>
+          {
+            hoursRows.map((row) => (
+              <li>
+                <span class="contact__days">{row.days}</span>
+                <span class="contact__time">{row.time}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="contact__map" hidden={!data.showMap || !address}>
+          <a
+            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`}
+            rel="noopener noreferrer"
+            target="_blank">View on map</a
+          >
+        </p>
+      </div>
+      <div class="contact__form" hidden={!data.showForm}>
+        {/* A bare form (portal Option B, 12-27): no action, no data-ga-form, no submit
+            handler. On a GA-hosted site the portal's loader adopts it and posts it to the
+            CRM; elsewhere (a marketplace demo) it stays inert. `_ga_hp` is the honeypot the
+            portal's site-form-submit drops; never name it after a lead field. */}
+        <form name="contact" method="POST">
+          <p class="sr-only">
+            <label>Leave this empty <input name="_ga_hp" tabindex="-1" autocomplete="off" /></label
+            >
+          </p>
+          <label>Name <input name="name" autocomplete="name" required /></label>
+          <label>Email <input type="email" name="email" autocomplete="email" required /></label>
+          <label>Phone <input type="tel" name="phone" autocomplete="tel" /></label>
+          <label>Message <textarea name="message" rows="5" required></textarea></label>
+          <button class="btn btn-primary" type="submit">Send</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {/* Section photo: the last child, so the container stays ./div (tagger 2026-11-27 §1). */}
+  <Media image={data.image} class="contact__photo" />
+</section>
+
+<style>
+  .contact__grid {
+    display: grid;
+    gap: var(--space-10);
+    margin-top: var(--space-8);
+  }
+  @media (min-width: 900px) {
+    .contact__grid {
+      grid-template-columns: 1fr 1.5fr;
+    }
+  }
+  .contact__details > * {
+    margin: 0 0 var(--space-3);
+  }
+  .contact__hours {
+    list-style: none;
+    padding: 0;
+  }
+  .contact__hours li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+  .contact__form form {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .contact__form label {
+    display: grid;
+    gap: var(--space-1);
+    font-weight: 600;
+  }
+  .contact__form input,
+  .contact__form textarea {
+    padding: var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-media);
+    font: inherit;
+  }
+</style>

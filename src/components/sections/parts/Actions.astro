@@ -1,0 +1,38 @@
+---
+/**
+ * Up to two buttons. Each sits in its own wrapper, so a missing primary never
+ * moves the secondary from `a[2]` to `a[1]`.
+ */
+interface Link {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  cta?: Link;
+  secondaryCta?: Link;
+}
+
+const { cta, secondaryCta } = Astro.props;
+---
+
+<div class="sec-actions">
+  <div class="sec-action sec-action--primary">
+    {
+      cta && (
+        <a class="btn btn-primary" href={cta.href}>
+          {cta.label}
+        </a>
+      )
+    }
+  </div>
+  <div class="sec-action sec-action--secondary">
+    {
+      secondaryCta && (
+        <a class="btn btn-outline" href={secondaryCta.href}>
+          {secondaryCta.label}
+        </a>
+      )
+    }
+  </div>
+</div>

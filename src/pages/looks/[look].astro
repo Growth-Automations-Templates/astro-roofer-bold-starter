@@ -1,0 +1,25 @@
+---
+// Look preview, built only when PUBLIC_LOOK_PREVIEW=1 (a site's build never
+// contains it). Each renders src/looks/demo.ts:
+//   /looks/<id>/          the look with its own colours;
+//   /looks/<id>--site/    the look's style on the site's own colours, which
+//                         is what a pipeline-built site gets;
+//   /looks/base/          the base template.
+import SectionPage from '@layouts/SectionPage.astro';
+import * as demo from '../../looks/demo';
+import { looks } from '../../looks/looks';
+
+export function getStaticPaths() {
+  if (import.meta.env.PUBLIC_LOOK_PREVIEW !== '1') return [];
+  const ids = Object.keys(looks);
+  return ['base', ...ids, ...ids.map((id) => `${id}--site`)].map((look) => ({
+    params: { look },
+  }));
+}
+
+const { look: param } = Astro.params;
+const siteColours = param.endsWith('--site');
+const look = param === 'base' ? '' : param.replace(/--site$/, '');
+---
+
+<SectionPage module={demo} look={look} lookPalette={!siteColours} />

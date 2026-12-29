@@ -1,0 +1,51 @@
+---
+import type { SectionData } from './schemas';
+
+interface Props {
+  data: SectionData<'logos'>;
+  variant: string;
+  tone?: string;
+}
+
+const { data, variant, tone = 'default' } = Astro.props;
+---
+
+<section class:list={['sec', 'logos', `logos--${variant}`, tone !== 'default' && `tone--${tone}`]}>
+  <div class="container">
+    <h2 class="sec-heading" hidden={!data.heading}>{data.heading}</h2>
+    <ul class="logos__list">
+      {
+        data.logos.map((logo) => (
+          <li class="logos__item">
+            <a class="logos__link" href={logo.href || undefined}>
+              <img src={logo.src} alt={logo.alt} loading="lazy" decoding="async" />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .logos__list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-10);
+    margin-top: var(--space-8);
+  }
+  .logos__link img {
+    max-height: 3rem;
+    width: auto;
+    filter: grayscale(1);
+    opacity: 0.8;
+  }
+  .logos--compact {
+    padding: var(--space-8) 0;
+  }
+  .logos--compact .logos__list {
+    gap: var(--space-6);
+  }
+</style>

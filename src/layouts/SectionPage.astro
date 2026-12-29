@@ -1,0 +1,92 @@
+---
+/**
+ * Renders a page module. Every page built from section data goes through
+ * here:
+ *
+ *   ---
+ *   import SectionPage from '@layouts/SectionPage.astro';
+ *   import * as content from '../content/pages/about';
+ *   ---
+ *   <SectionPage module={content} />
+ *
+ * A `with_sidebar` page renders `order` in the main column and `sidebar` in an
+ * <aside>; each sidebar section carries its own marker as usual.
+ */
+import BaseLayout from './BaseLayout.astro';
+import SectionList from '@components/SectionList.astro';
+import FaqSchema from '@components/seo/FaqSchema.astro';
+import { resolvePage, type PageModule } from '@components/sections/page';
+import { lookVariants } from '../looks/looks';
+import { siteConfig } from '../site.config';
+
+interface Props {
+  module: PageModule;
+  /** Overrides siteConfig.look (the look preview pages). */
+  look?: string;
+  /** Overrides siteConfig.lookPalette (the look preview pages). */
+  lookPalette?: boolean;
+}
+
+const { module, look = siteConfig.look, lookPalette } = Astro.props;
+// Build errors name the route; the module is src/content/pages/<route-key>.ts.
+const { meta, main, sidebar } = resolvePage(
+  module,
+  `route ${Astro.url.pathname}`,
+  lookVariants(look),
+);
+// Every question of every faq section on the page, for one FAQPage block.
+const questions = [...main, ...sidebar]
+  .filter((s) => s.type === 'faq')
+  .flatMap((s) => (s.data as { questions: { question: string; answer: string }[] }).questions);
+---
+
+<BaseLayout
+  title={meta.title}
+  description={meta.description}
+  noindex={meta.noindex}
+  look={look}
+  lookPalette={lookPalette}
+>
+  <FaqSchema slot="head" questions={questions} />
+  {
+    meta.layout === 'with_sidebar' ? (
+      <div class="container page-with-sidebar">
+        <div class="page-main">
+          <SectionList sections={main} />
+        </div>
+        <aside class="page-sidebar">
+          <SectionList sections={sidebar} />
+        </aside>
+      </div>
+    ) : (
+      <SectionList sections={main} />
+    )
+  }
+</BaseLayout>
+
+<style>
+  .page-with-sidebar {
+    display: grid;
+    gap: var(--space-10);
+  }
+  @media (min-width: 1024px) {
+    .page-with-sidebar {
+      grid-template-columns: minmax(0, 1fr) 20rem;
+    }
+  }
+  /* Sections inside the two columns sit in the page container already. */
+  .page-with-sidebar :global(.container) {
+    padding: 0;
+    max-width: none;
+  }
+  .page-sidebar :global(.sec) {
+    padding: var(--space-6) var(--space-4);
+  }
+  /* Two columns: tighter rhythm, and headings sized to a narrow column. */
+  .page-main :global(.sec) {
+    padding-block: var(--space-8);
+  }
+  .page-sidebar :global(.sec-heading) {
+    font-size: var(--text-2xl);
+  }
+</style>

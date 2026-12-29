@@ -1,0 +1,138 @@
+---
+import type { SectionData } from './schemas';
+import SectionHead from './parts/SectionHead.astro';
+import Media from './parts/Media.astro';
+
+interface Props {
+  data: SectionData<'features'>;
+  variant: string;
+  tone?: string;
+}
+
+const { data, variant, tone = 'default' } = Astro.props;
+---
+
+<section
+  class:list={['sec', 'features', `features--${variant}`, tone !== 'default' && `tone--${tone}`]}
+>
+  <div class="container">
+    <SectionHead
+      eyebrow={data.eyebrow}
+      heading={data.heading}
+      headingAccent={data.heading_accent}
+      subheading={data.subheading}
+    />
+    <ul class="features__list">
+      {
+        data.features.map((feature) => (
+          <li class="features__item">
+            <Media image={feature.image} class="features__media" />
+            <span class="features__icon" aria-hidden="true" hidden={!feature.icon}>
+              {feature.icon}
+            </span>
+            <h3 class="features__title">{feature.title}</h3>
+            <p class="features__text" hidden={!feature.text}>
+              {feature.text}
+            </p>
+            <div class="features__link">
+              {feature.cta && <a href={feature.cta.href}>{feature.cta.label}</a>}
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  {/* Section photo: the last child, so the container stays ./div (tagger 2026-11-27 §1). */}
+  <Media image={data.image} class="features__photo" />
+</section>
+
+<style>
+  .features__list {
+    display: grid;
+    gap: var(--space-8);
+    margin-top: var(--space-10);
+  }
+  .features__media :global(img) {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: var(--radius-media);
+  }
+  .features__icon {
+    font-size: var(--text-3xl);
+  }
+  .features__title {
+    font-size: var(--text-xl);
+    margin: var(--space-3) 0 var(--space-2);
+  }
+
+  /* default + cards: a grid of cards */
+  @media (min-width: 768px) {
+    .features--default .features__list,
+    .features--cards .features__list {
+      grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    }
+  }
+  .features--default .features__item,
+  .features--cards .features__item {
+    padding: var(--space-6);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+  }
+
+  /* list: stacked rows */
+  .features--list .features__item {
+    padding-bottom: var(--space-6);
+    border-bottom: 1px solid var(--color-border);
+  }
+  /* compact: a dense row of small items, icon above title, no card */
+  .features--compact .features__list {
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: var(--space-6);
+    text-align: center;
+  }
+  .features--compact .features__media {
+    display: none;
+  }
+  .features--compact .features__title {
+    font-size: var(--text-lg);
+  }
+  .features--compact .features__text {
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+  }
+
+  /* overlay: one raised panel, pulled up over the section above */
+  .features--overlay {
+    position: relative;
+    z-index: 2;
+    padding-top: 0;
+    margin-top: calc(var(--space-16) * -1);
+  }
+  .features--overlay .container {
+    padding-block: var(--space-10);
+    background: var(--color-surface-elevated);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-xl);
+  }
+  .features--overlay .features__list {
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  }
+  .features--overlay .features__media {
+    display: none;
+  }
+  .features--overlay .features__icon {
+    display: inline-grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: var(--radius-full);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  /* split: the section photo replaces the item images */
+  .features--split .features__media {
+    display: none;
+  }
+</style>

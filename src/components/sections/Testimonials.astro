@@ -1,0 +1,128 @@
+---
+import type { SectionData } from './schemas';
+import SectionHead from './parts/SectionHead.astro';
+import Media from './parts/Media.astro';
+
+interface Props {
+  data: SectionData<'testimonials'>;
+  variant: string;
+  tone?: string;
+}
+
+const { data, variant, tone = 'default' } = Astro.props;
+const stars = (n?: number) => (n ? '★'.repeat(n) + '☆'.repeat(5 - n) : '');
+---
+
+<section
+  class:list={[
+    'sec',
+    'testimonials',
+    `testimonials--${variant}`,
+    tone !== 'default' && `tone--${tone}`,
+  ]}
+>
+  <div class="container">
+    <SectionHead
+      heading={data.heading}
+      headingAccent={data.heading_accent}
+      subheading={data.subheading}
+    />
+    <ul class="testimonials__list">
+      {
+        data.testimonials.map((t) => (
+          <li class="testimonials__item">
+            <figure class="testimonials__figure">
+              <p
+                class="testimonials__rating"
+                data-rating={t.rating}
+                hidden={!t.rating}
+                aria-label={t.rating ? `${t.rating} out of 5` : undefined}
+              >
+                {stars(t.rating)}
+              </p>
+              <blockquote class="testimonials__quote">
+                <p>{t.quote}</p>
+              </blockquote>
+              <figcaption class="testimonials__author">
+                <Media image={t.image} class="testimonials__avatar" />
+                <span class="testimonials__name">{t.name}</span>
+                <span class="testimonials__role" hidden={!t.role}>
+                  {t.role}
+                </span>
+              </figcaption>
+            </figure>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  {/* Section photo: the last child, so the container stays ./div (tagger 2026-11-27 §1). */}
+  <Media image={data.image} class="testimonials__photo" />
+</section>
+
+<style>
+  .testimonials__list {
+    display: grid;
+    gap: var(--space-8);
+    margin-top: var(--space-10);
+  }
+  .testimonials__figure {
+    margin: 0;
+    padding: var(--space-6);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+  }
+  .testimonials__rating {
+    color: var(--color-accent-dark);
+    margin: 0 0 var(--space-2);
+  }
+  .testimonials__quote {
+    margin: 0 0 var(--space-4);
+    font-size: var(--text-lg);
+  }
+  .testimonials__author {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .testimonials__avatar :global(img) {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 9999px;
+    object-fit: cover;
+  }
+  .testimonials__name {
+    font-weight: 600;
+  }
+  .testimonials__role {
+    color: var(--color-text-muted);
+  }
+  @media (min-width: 768px) {
+    .testimonials--default .testimonials__list,
+    .testimonials--cards .testimonials__list {
+      grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+    }
+  }
+  .testimonials--centered .testimonials__list {
+    max-width: 44rem;
+    margin-inline: auto;
+    text-align: center;
+  }
+  .testimonials--centered .testimonials__author {
+    justify-content: center;
+  }
+  /* split: the heading holds a narrow left column, quotes stack on the right */
+  @media (min-width: 900px) {
+    .testimonials--split .container {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      gap: var(--space-12);
+      align-items: start;
+    }
+    .testimonials--split .testimonials__list {
+      margin-top: 0;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

@@ -1,0 +1,72 @@
+---
+import type { SectionData } from './schemas';
+import SectionHead from './parts/SectionHead.astro';
+import Media from './parts/Media.astro';
+
+interface Props {
+  data: SectionData<'team'>;
+  variant: string;
+  tone?: string;
+}
+
+const { data, variant, tone = 'default' } = Astro.props;
+---
+
+<section class:list={['sec', 'team', `team--${variant}`, tone !== 'default' && `tone--${tone}`]}>
+  <div class="container">
+    <SectionHead
+      heading={data.heading}
+      headingAccent={data.heading_accent}
+      subheading={data.subheading}
+    />
+    <ul class="team__list">
+      {
+        data.members.map((member) => (
+          <li class="team__item">
+            <Media image={member.image} class="team__photo" />
+            <div class="team__body">
+              <h3 class="team__name">{member.name}</h3>
+              <p class="team__role">{member.role}</p>
+              <p class="team__bio" hidden={!member.bio}>
+                {member.bio}
+              </p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .team__list {
+    display: grid;
+    gap: var(--space-8);
+    margin-top: var(--space-10);
+  }
+  .team__photo :global(img) {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--radius-card);
+  }
+  .team__name {
+    font-size: var(--text-xl);
+    margin: var(--space-3) 0 0;
+  }
+  .team__role {
+    color: var(--color-primary);
+    margin: 0 0 var(--space-2);
+  }
+  @media (min-width: 768px) {
+    .team--default .team__list,
+    .team--cards .team__list {
+      grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    }
+    .team--list .team__item {
+      display: grid;
+      grid-template-columns: 8rem 1fr;
+      column-gap: var(--space-6);
+    }
+  }
+</style>

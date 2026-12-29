@@ -1,0 +1,126 @@
+---
+import type { SectionData } from './schemas';
+import Prose from './parts/Prose.astro';
+import Actions from './parts/Actions.astro';
+import Media from './parts/Media.astro';
+
+interface Props {
+  data: SectionData<'image_text'>;
+  variant: string;
+  tone?: string;
+}
+
+const { data, variant, tone = 'default' } = Astro.props;
+---
+
+<section
+  class:list={[
+    'sec',
+    'image-text',
+    `image-text--${variant}`,
+    tone !== 'default' && `tone--${tone}`,
+  ]}
+>
+  <div class="container image-text__inner">
+    <div class="image-text__content">
+      <p class="sec-eyebrow" hidden={!data.eyebrow}>{data.eyebrow}</p>
+      <h2 class="sec-heading">{data.heading}</h2>
+      <Prose markdown={data.body} />
+      <ul class="image-text__stats" hidden={data.stats.length === 0}>
+        {
+          data.stats.map((stat) => (
+            <li class="image-text__stat">
+              <p class="image-text__stat-value">{stat.value}</p>
+              <p class="image-text__stat-caption">{stat.caption}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <Actions cta={data.cta} />
+    </div>
+    <Media image={data.image} class="image-text__media" />
+  </div>
+</section>
+
+<style>
+  .image-text__inner {
+    display: grid;
+    gap: var(--space-12);
+    align-items: center;
+  }
+  .image-text__media :global(img) {
+    width: 100%;
+    border-radius: var(--radius-card);
+    object-fit: cover;
+  }
+  @media (min-width: 900px) {
+    .image-text__inner {
+      grid-template-columns: 1fr 1fr;
+    }
+    /* split_reverse: image on the left. CSS order only; the DOM is unchanged. */
+    .image-text--split_reverse .image-text__media {
+      order: -1;
+    }
+  }
+
+  /* stats: figures beside the copy */
+  .image-text__stats {
+    list-style: none;
+    padding: 0;
+    margin: var(--space-6) 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+  }
+  .image-text__stat-value {
+    font-size: var(--text-3xl);
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--color-primary);
+    margin: 0;
+  }
+  .image-text__stat-caption {
+    color: var(--color-text-secondary);
+    margin: 0;
+  }
+  /* split_offset: image on the left inside an offset frame, the first figure
+     floated as a badge over its corner ("24 years experience") */
+  .image-text--split_offset .image-text__inner {
+    position: relative;
+  }
+  .image-text--split_offset .image-text__media {
+    position: relative;
+  }
+  .image-text--split_offset .image-text__media::before {
+    content: '';
+    position: absolute;
+    inset: var(--space-5) calc(var(--space-5) * -1) calc(var(--space-5) * -1) var(--space-5);
+    border: 3px solid var(--color-primary);
+    border-radius: var(--radius-card);
+    z-index: -1;
+  }
+  .image-text--split_offset .image-text__inner {
+    isolation: isolate;
+  }
+  @media (min-width: 900px) {
+    .image-text--split_offset .image-text__media {
+      order: -1;
+    }
+    .image-text--split_offset .image-text__stat:first-child {
+      position: absolute;
+      left: calc(50% - var(--space-6) - 11rem);
+      bottom: calc(var(--space-6) * -1);
+      width: 11rem;
+      padding: var(--space-5);
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-lg);
+      z-index: 1;
+    }
+    .image-text--split_offset .image-text__stat:first-child .image-text__stat-value,
+    .image-text--split_offset .image-text__stat:first-child .image-text__stat-caption {
+      color: inherit;
+    }
+  }
+</style>

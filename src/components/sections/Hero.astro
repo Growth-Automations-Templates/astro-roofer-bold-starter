@@ -1,0 +1,116 @@
+---
+import type { SectionData } from './schemas';
+import SectionHead from './parts/SectionHead.astro';
+import Actions from './parts/Actions.astro';
+import Media from './parts/Media.astro';
+
+interface Props {
+  data: SectionData<'hero'>;
+  variant: string;
+  tone?: string;
+}
+
+const { data, variant, tone = 'default' } = Astro.props;
+---
+
+<section class:list={['sec', 'hero', `hero--${variant}`, tone !== 'default' && `tone--${tone}`]}>
+  <div class="container hero__inner">
+    <div class="hero__content">
+      <SectionHead
+        eyebrow={data.eyebrow}
+        heading={data.heading}
+        headingAccent={data.heading_accent}
+        subheading={data.subheading}
+        level={1}
+      />
+      <Actions cta={data.cta} secondaryCta={data.secondaryCta} />
+    </div>
+    <Media image={data.image} class="hero__media" eager />
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    padding: var(--space-24) 0;
+  }
+  .hero__inner {
+    display: grid;
+    gap: var(--space-12);
+    align-items: center;
+  }
+  .hero__media :global(img) {
+    width: 100%;
+    border-radius: var(--radius-card);
+    object-fit: cover;
+  }
+
+  /* default + split: copy beside the image */
+  @media (min-width: 900px) {
+    .hero--default .hero__inner,
+    .hero--split .hero__inner {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  /* centered: copy centred, image below */
+  .hero--centered .hero__content {
+    text-align: center;
+    max-width: 48rem;
+    margin: 0 auto;
+  }
+  .hero--centered :global(.sec-actions) {
+    justify-content: center;
+  }
+
+  /* overlay: image fills the section behind the copy */
+  .hero--overlay {
+    color: var(--color-text-inverse);
+    min-height: 70vh;
+    display: flex;
+    align-items: center;
+  }
+  .hero--overlay .hero__media {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+  .hero--overlay .hero__media :global(img) {
+    height: 100%;
+    border-radius: 0;
+  }
+  .hero--overlay .hero__media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--overlay-dark-medium);
+  }
+  .hero--overlay .hero__content {
+    position: relative;
+    z-index: 1;
+    max-width: 44rem;
+  }
+  .hero--overlay :global(.sec-heading),
+  .hero--overlay :global(.sec-subheading),
+  .hero--overlay :global(.sec-eyebrow) {
+    color: var(--color-text-inverse);
+  }
+  /* The outline button is on the photo, so it takes the inverse text colour */
+  .hero--overlay :global(.btn-outline) {
+    border-color: var(--color-text-inverse);
+    color: var(--color-text-inverse);
+  }
+  .hero--overlay :global(.btn-outline:hover) {
+    border-color: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+  /* split_reverse: the image leads, copy on the right */
+  @media (min-width: 900px) {
+    .hero--split_reverse .hero__inner {
+      grid-template-columns: 1fr 1fr;
+    }
+    .hero--split_reverse .hero__media {
+      order: -1;
+    }
+  }
+</style>

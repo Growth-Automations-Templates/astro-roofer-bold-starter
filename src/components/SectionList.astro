@@ -1,0 +1,24 @@
+---
+/**
+ * Renders resolved sections in order. Immediately before each section's single
+ * root element it writes the hidden marker the editor binds to — the marker is
+ * the root's previous sibling, with nothing in between (tagger
+ * SECTION-CONTRACT §3.2).
+ */
+import type { ResolvedSection } from './sections/page';
+
+interface Props {
+  sections: ResolvedSection[];
+}
+
+const { sections } = Astro.props;
+---
+
+{
+  sections.map(({ id, data, variant, tone, component: Component }) => (
+    <>
+      <div style="display:none" />
+      <Component data={data as never} variant={variant} tone={tone} />
+    </>
+  ))
+}

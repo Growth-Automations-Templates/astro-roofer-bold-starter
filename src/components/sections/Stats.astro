@@ -1,0 +1,82 @@
+---
+import type { SectionData } from './schemas';
+import SectionHead from './parts/SectionHead.astro';
+import Media from './parts/Media.astro';
+
+interface Props {
+  data: SectionData<'stats'>;
+  variant: string;
+  tone?: string;
+}
+
+const { data, variant, tone = 'default' } = Astro.props;
+---
+
+<section class:list={['sec', 'stats', `stats--${variant}`, tone !== 'default' && `tone--${tone}`]}>
+  <div class="container">
+    <SectionHead
+      heading={data.heading}
+      headingAccent={data.heading_accent}
+      subheading={data.subheading}
+    />
+    <ul class="stats__list">
+      {
+        data.stats.map((stat) => (
+          <li class="stats__item">
+            <span class="stats__icon" aria-hidden="true" hidden={!stat.icon}>
+              {stat.icon}
+            </span>
+            <p class="stats__value">{stat.value}</p>
+            <p class="stats__caption">{stat.caption}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  {/* Section photo: the last child, so the container stays ./div (tagger 2026-11-27 §1). */}
+  <Media image={data.image} class="stats__photo" />
+</section>
+
+<style>
+  .stats__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: var(--space-8);
+    text-align: center;
+    margin-top: var(--space-8);
+  }
+  .stats__value {
+    font-size: var(--text-5xl);
+    font-weight: 800;
+    color: var(--color-primary);
+    margin: 0;
+  }
+  .stats__caption {
+    color: var(--color-text-secondary);
+    margin: 0;
+  }
+  .stats--compact {
+    padding: var(--space-10) 0;
+  }
+  .stats--compact .stats__value {
+    font-size: var(--text-3xl);
+  }
+
+  .stats__icon {
+    display: block;
+    font-size: var(--text-3xl);
+    line-height: 1;
+    margin-bottom: var(--space-2);
+  }
+  .stats :global(.sec-subheading) {
+    margin: 0;
+  }
+  /* overlay: a photo band behind the figures (the photo is styled in global.css) */
+  .stats--overlay:has(> :global(.sec-media) img) .stats__value {
+    color: var(--color-text-inverse);
+  }
+  .stats--overlay:has(> :global(.sec-media) img) .stats__item {
+    padding-top: var(--space-4);
+    border-top: 3px solid var(--color-primary);
+  }
+</style>

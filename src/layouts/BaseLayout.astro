@@ -1,0 +1,188 @@
+---
+import '../styles/global.css';
+import '../styles/looks.css';
+import { ViewTransitions } from 'astro:transitions';
+import Header from '@components/layout/Header.astro';
+import Footer from '@components/layout/Footer.astro';
+import LocalBusinessSchema from '@components/seo/LocalBusinessSchema.astro';
+import { siteConfig } from '../site.config';
+import { resolveLook } from '../looks/looks';
+import { checkFacts } from '../facts/facts';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  includeSchema?: boolean;
+  /** Keep the page out of search results (the tagger's fixture page). */
+  noindex?: boolean;
+  /** The look id (src/looks/looks.ts); defaults to siteConfig.look. */
+  look?: string;
+  /** Whether the look brings its colours; defaults to siteConfig.lookPalette. */
+  lookPalette?: boolean;
+}
+
+const {
+  title = siteConfig.name,
+  description = siteConfig.description,
+  ogImage = '/og-image.jpg',
+  includeSchema = true,
+  noindex = false,
+  look: lookId = siteConfig.look,
+  // A config without the key (written before 2026-11-27) keeps its own colours.
+  lookPalette = (siteConfig as { lookPalette?: boolean }).lookPalette === true,
+} = Astro.props;
+
+// site.config.ts must be business facts version 1 (fails the build otherwise).
+checkFacts(siteConfig);
+
+// An id this site doesn't have renders the base template (resolveLook warns).
+const look = resolveLook(lookId);
+const fullTitle = title === siteConfig.name ? title : `${title} | ${siteConfig.name}`;
+---
+
+<!doctype html>
+<html
+  lang={siteConfig.language || 'en'}
+  data-look={look || undefined}
+  data-look-palette={look && lookPalette ? '' : undefined}
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <!-- Favicon - GA Brand -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="362x406" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={Astro.url} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+
+    <!-- Social Card Meta (standard tags used by many platforms) -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <title>{fullTitle}</title>
+
+    <!-- Canonical URL -->
+    <link rel="canonical" href={Astro.url} />
+
+    <!-- Local Business Schema -->
+    {includeSchema && <LocalBusinessSchema />}
+
+    <!-- Page-level markup (SectionPage: the FAQ) -->
+    <slot name="head" />
+
+    <!-- View Transitions -->
+    <ViewTransitions />
+
+    <!-- Portal editor: iframe handshake + editor bundle (no-op outside the portal) -->
+    <!-- Theme init - external, render-blocking, so it survives a
+         `script-src 'self'` CSP. See public/theme-init.js.
+         `is:inline` is required by Astro for any script referencing a public/
+         asset; despite the name it does NOT inline the code — it leaves the
+         tag verbatim, src and all, which is exactly what the CSP needs. -->
+    <script is:inline src="/theme-init.js"></script>
+  </head>
+  <body>
+    <!-- Skip to main content link for keyboard/screen reader users -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- Each global marker is the immediate previous sibling of its root. -->
+    <div
+      style="display:none"
+    >
+    </div>
+    <Header />
+    <main id="main-content">
+      <slot />
+    </main>
+    <div
+      style="display:none"
+    >
+    </div>
+    <Footer />
+
+    <!-- Header scroll behavior - works with view transitions -->
+    <script>
+      function initHeaderScroll() {
+        const header = document.querySelector('.site-header');
+        if (header) {
+          // Set initial state based on current scroll position
+          if (window.scrollY > 50) {
+            header.classList.add('scrolled');
+          }
+
+          window.addEventListener(
+            'scroll',
+            () => {
+              if (window.scrollY > 50) {
+                header.classList.add('scrolled');
+              } else {
+                header.classList.remove('scrolled');
+              }
+            },
+            { passive: true },
+          );
+        }
+      }
+
+      // Run on initial load
+      initHeaderScroll();
+
+      // Re-run after view transitions
+      document.addEventListener('astro:after-swap', initHeaderScroll);
+    </script>
+
+    <!-- Theme management - handles toggle and View Transitions -->
+    <script>
+      // Restore theme after View Transitions
+      function restoreTheme() {
+        // The same order as public/theme-init.js: the visitor's choice, then
+        // the site's default, then their device.
+        let stored: string | null = null;
+        try {
+          stored = localStorage.getItem('theme');
+        } catch {
+          stored = null;
+        }
+        const theme =
+          stored ||
+          (window as { __themeDefault?: string }).__themeDefault ||
+          (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.theme = theme;
+      }
+
+      // Theme toggle handler using event delegation (survives DOM swaps)
+      function handleThemeToggle(e: Event) {
+        const target = e.target as HTMLElement;
+        const toggle = target.closest('.theme-toggle');
+        if (!toggle) return;
+
+        const currentTheme = document.documentElement.dataset.theme;
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = newTheme;
+        try {
+          localStorage.setItem('theme', newTheme);
+        } catch {
+          // Blocked storage: the choice lasts for this page only.
+        }
+      }
+
+      // Set up event delegation for theme toggle (only once)
+      document.addEventListener('click', handleThemeToggle);
+
+      // Restore theme after each navigation
+      document.addEventListener('astro:after-swap', restoreTheme);
+    </script>
+  </body>
+</html>

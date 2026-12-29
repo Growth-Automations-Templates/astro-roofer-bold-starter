@@ -1,0 +1,48 @@
+---
+import type { SectionData } from './schemas';
+
+interface Props {
+  data: SectionData<'banner'>;
+  variant: string;
+  tone?: string;
+}
+
+const { data, variant, tone = 'default' } = Astro.props;
+---
+
+<section
+  class:list={['sec', 'banner', `banner--${variant}`, tone !== 'default' && `tone--${tone}`]}
+>
+  <div class="container">
+    <a class="banner__link" href={data.cta?.href}>
+      <img src={data.image.src} alt={data.image.alt} loading="lazy" decoding="async" />
+      <span class="banner__label" hidden={!data.cta}>{data.cta?.label}</span>
+    </a>
+  </div>
+</section>
+
+<style>
+  .banner {
+    padding: var(--space-8) 0;
+  }
+  .banner__link {
+    display: block;
+    text-align: center;
+  }
+  .banner__link img {
+    width: 100%;
+    border-radius: var(--radius-media);
+  }
+  .banner__label {
+    display: block;
+    margin-top: var(--space-2);
+    font-size: var(--text-sm);
+  }
+  .banner--compact {
+    padding: var(--space-4) 0;
+  }
+  .banner--compact .banner__link img {
+    max-height: 8rem;
+    object-fit: cover;
+  }
+</style>

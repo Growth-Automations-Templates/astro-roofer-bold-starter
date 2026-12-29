@@ -1,0 +1,622 @@
+/* ============================================
+   Looks (src/looks/looks.ts)
+
+   Each look is scoped to [data-look="<id>"] on <html> and only sets tokens,
+   fonts, shape and section tone. It never adds, removes or reorders elements,
+   so tagging is unaffected. Decoration uses ::before/::after only.
+
+   Two layers per look:
+   - style, :root[data-look='<id>']: fonts, shape, finishing touches, bands.
+     Always applied. Anything it paints reads the site's tokens, so it works
+     on any palette: a dark band uses --color-footer-bg and the footer's inks,
+     which every palette pairs for contrast.
+   - palette, :root[data-look='<id>'][data-look-palette]: the look's own
+     colours. Applied only when siteConfig.lookPalette is true (the template's
+     demos). Pipeline-built sites write false and keep the customer's colours.
+
+   Fonts are self-hosted (@fontsource-variable): the browser downloads a face
+   only when a rule on the page uses it, so the unused looks cost nothing.
+   ============================================ */
+
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/rubik';
+@import '@fontsource-variable/roboto';
+@import '@fontsource-variable/oswald';
+@import '@fontsource-variable/montserrat';
+@import '@fontsource-variable/open-sans';
+
+/* Selectors start with :root[data-look=…] so they outrank both the base
+   tokens (:root, [data-theme='dark']) and the components' scoped styles
+   (.x[data-astro-cid]) whatever order the bundler emits them in. */
+/* ------------------------------------------
+   rounded: navy panels, orange pills, very round, glass cards
+   ------------------------------------------ */
+:root[data-look='rounded'] {
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --font-display: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --heading-weight: 800;
+  --heading-tracking: -0.02em;
+  --radius-card: 1.5rem;
+  --radius-media: 1.5rem;
+  --radius-button: 9999px;
+  --shadow-xl: 0 18px 35px rgb(7 12 18 / 0.12);
+  --look-panel: radial-gradient(
+    ellipse at 20% 10%,
+    color-mix(in oklab, var(--color-footer-bg) 70%, var(--color-primary)) 0%,
+    var(--color-footer-bg) 70%
+  );
+}
+:root[data-look='rounded'][data-look-palette] {
+  --look-panel: radial-gradient(ellipse at 20% 10%, #2b7a8b 0%, #1a2a36 70%, #e06a3c 120%);
+  --color-primary: #f36b2a;
+  --color-primary-light: #ff8a5c;
+  --color-primary-dark: #c9501a;
+  --color-on-primary: #ffffff;
+  --color-accent: #f36b2a;
+  --color-accent-light: #ff8a5c;
+  --color-accent-dark: #c9501a;
+  --color-on-accent: #ffffff;
+  --color-text: #10212d;
+  --color-text-secondary: #3b4f5e;
+  --color-text-muted: #5f7482;
+  --color-background: #f2f6fa;
+  --color-surface: #ffffff;
+  --color-surface-alt: #eaf6f8;
+  --color-surface-elevated: #ffffff;
+  --color-border: #d5e1e8;
+  --color-footer-bg: #0c1b26;
+  --overlay-dark-medium: rgb(12 27 38 / 0.55);
+  --overlay-dark-heavy: rgb(12 27 38 / 0.75);
+}
+:root[data-look='rounded'] .sec-eyebrow::before {
+  content: '• ';
+}
+/* Inset rounded dark panels instead of full-bleed bands */
+:root[data-look='rounded'] :is(.hero, .page-header, .cta) {
+  margin: var(--space-5);
+  border-radius: 2rem;
+  overflow: hidden;
+  background: var(--look-panel);
+}
+:root[data-look='rounded'] .testimonials {
+  margin: var(--space-5);
+  border-radius: 2rem;
+  background:
+    radial-gradient(rgb(255 255 255 / 0.12) 1px, transparent 1px) 0 0 / 14px 14px,
+    var(--color-footer-bg);
+}
+:root[data-look='rounded'][data-look-palette] .testimonials {
+  background:
+    radial-gradient(rgb(255 255 255 / 0.12) 1px, transparent 1px) 0 0 / 14px 14px,
+    var(--color-primary);
+}
+
+/* ------------------------------------------
+   rustic: bright red, chocolate wood bands, square corners
+   ------------------------------------------ */
+:root[data-look='rustic'] {
+  --font-sans: 'Roboto Variable', system-ui, sans-serif;
+  --font-display: 'Rubik Variable', system-ui, sans-serif;
+  --heading-weight: 700;
+  --radius-card: 4px;
+  --radius-media: 2px;
+  --radius-button: 2px;
+  --look-wood:
+    repeating-linear-gradient(
+      92deg,
+      rgb(255 255 255 / 0.025) 0 2px,
+      transparent 2px 9px,
+      rgb(0 0 0 / 0.05) 9px 10px,
+      transparent 10px 23px
+    ),
+    linear-gradient(
+      135deg,
+      color-mix(in oklab, var(--color-footer-bg) 85%, black),
+      var(--color-footer-bg) 60%,
+      color-mix(in oklab, var(--color-footer-bg) 88%, white)
+    );
+}
+:root[data-look='rustic'][data-look-palette] {
+  --look-wood:
+    repeating-linear-gradient(
+      92deg,
+      rgb(255 255 255 / 0.025) 0 2px,
+      transparent 2px 9px,
+      rgb(0 0 0 / 0.05) 9px 10px,
+      transparent 10px 23px
+    ),
+    linear-gradient(135deg, #3a2316, #2b1f1d 60%, #4a2c1b);
+  --color-primary: #d71920;
+  --color-primary-light: #e8474d;
+  --color-primary-dark: #a8141a;
+  --color-on-primary: #ffffff;
+  --color-accent: #c49a5c;
+  --color-accent-light: #d8b988;
+  --color-accent-dark: #e0a800;
+  --color-on-accent: #2b1f1d;
+  --color-text: #222222;
+  --color-text-secondary: #555049;
+  --color-text-muted: #7a736b;
+  --color-background: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f3eee6;
+  --color-surface-elevated: #ffffff;
+  --color-border: #e5ddd0;
+  --color-footer-bg: #2b1f1d;
+  --overlay-dark-medium: rgb(43 31 29 / 0.6);
+  --overlay-dark-heavy: rgb(43 31 29 / 0.8);
+}
+/* Red rule before every eyebrow */
+:root[data-look='rustic'] .sec-eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 2rem;
+  height: 2px;
+  margin-right: 0.6rem;
+  vertical-align: middle;
+  background: var(--color-primary);
+}
+:root[data-look='rustic'] :is(.features, .testimonials) {
+  background: var(--color-surface-alt);
+}
+:root[data-look='rustic'] .testimonials__figure {
+  border-top: 4px solid var(--color-primary);
+}
+:root[data-look='rustic'] :is(.stats, .team, .cta) {
+  background: var(--look-wood);
+}
+
+/* ------------------------------------------
+   zen: ink and paper, red seal, condensed caps, pill chips
+   ------------------------------------------ */
+:root[data-look='zen'] {
+  --font-sans: 'Roboto Variable', system-ui, sans-serif;
+  --font-display: 'Oswald Variable', 'Arial Narrow', sans-serif;
+  --heading-weight: 700;
+  --heading-transform: uppercase;
+  --heading-tracking: 0.04em;
+  --radius-card: 0.5rem;
+  --radius-media: 0.375rem;
+  --radius-button: 9999px;
+}
+:root[data-look='zen'][data-look-palette] {
+  --color-primary: #c41c23;
+  --color-primary-light: #e63946;
+  --color-primary-dark: #9b1218;
+  --color-on-primary: #ffffff;
+  --color-accent: #1a1a1a;
+  --color-accent-light: #3a3a3a;
+  --color-accent-dark: #c41c23;
+  --color-on-accent: #ffffff;
+  --color-text: #1a1a1a;
+  --color-text-secondary: #4a4542;
+  --color-text-muted: #6f6964;
+  --color-background: #f5f3f1;
+  --color-surface: #ffffff;
+  --color-surface-alt: #ece8e4;
+  --color-surface-elevated: #ffffff;
+  --color-border: #ddd6cf;
+  --color-footer-bg: #1a1a1a;
+  --overlay-dark-medium: rgb(10 10 10 / 0.6);
+  --overlay-dark-heavy: rgb(10 10 10 / 0.75);
+}
+/* Pill eyebrow chips */
+:root[data-look='zen'] .sec-eyebrow {
+  display: inline-block;
+  padding: 0.3rem 0.9rem;
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--color-primary) 12%, transparent);
+}
+/* Red sun disc behind the hero copy (decorative) */
+:root[data-look='zen'] :is(.hero, .page-header)::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  right: 8%;
+  top: 12%;
+  width: clamp(8rem, 22vw, 18rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-primary);
+  opacity: 0.85;
+  pointer-events: none;
+}
+/* Thin red rule under the header */
+:root[data-look='zen'] .site-header {
+  border-bottom: 2px solid var(--color-primary);
+}
+
+/* The two looks below put `body` after :root[data-look] in rules that set
+   properties on section parts: it adds one type selector, enough to beat a
+   variant's scoped rule (.x--v[cid] .x__part[cid]) without !important. */
+/* ------------------------------------------
+   bold: bright red on light grey, uppercase centred titles,
+   ghost numerals behind service cards, numbered badges on steps
+   ------------------------------------------ */
+:root[data-look='bold'] {
+  --font-sans: 'Open Sans Variable', system-ui, sans-serif;
+  --font-display: 'Montserrat Variable', system-ui, sans-serif;
+  --heading-weight: 700;
+  --heading-transform: uppercase;
+  --heading-tracking: 0.01em;
+  --radius-card: 6px;
+  --radius-media: 4px;
+  --radius-button: 4px;
+}
+:root[data-look='bold'][data-look-palette] {
+  --color-primary: #e2412f;
+  --color-primary-light: #ef6a5a;
+  --color-primary-dark: #b83224;
+  --color-on-primary: #ffffff;
+  --color-accent: #232d39;
+  --color-accent-light: #3a4756;
+  --color-accent-dark: #e2412f;
+  --color-on-accent: #ffffff;
+  --color-text: #232d39;
+  --color-text-secondary: #4f5864;
+  --color-text-muted: #6b727b;
+  --color-background: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f5f5f5;
+  --color-surface-elevated: #ffffff;
+  --color-border: #e6e6e6;
+  --color-footer-bg: #1a1935;
+  --overlay-dark-medium: rgb(0 0 0 / 0.5);
+  --overlay-dark-heavy: rgb(0 0 0 / 0.65);
+}
+/* Hot-red strip along the top of the header (the theme's utility bar) */
+:root[data-look='bold'] body .site-header {
+  border-top: 4px solid var(--color-primary);
+}
+/* Centred section titles over a one-line grey subtitle */
+:root[data-look='bold']
+  body
+  :is(.features, .steps, .stats, .testimonials, .team, .gallery, .pricing, .faq, .blog-posts)
+  .sec-head {
+  margin-inline: auto;
+  text-align: center;
+}
+/* gallery's heading is a bare h2 (no .sec-head) */
+:root[data-look='bold'] body .gallery .sec-heading {
+  text-align: center;
+}
+:root[data-look='bold'] body .sec-eyebrow {
+  color: var(--color-primary);
+}
+/* Light-grey bands carrying white cards */
+:root[data-look='bold'] body :is(.features, .testimonials, .pricing) {
+  background: var(--color-surface-alt);
+}
+:root[data-look='bold']
+  body
+  :is(.features__item, .testimonials__figure, .pricing__plan, .team__item) {
+  border-color: transparent;
+  box-shadow: 0 6px 18px rgb(35 45 57 / 0.08);
+}
+/* Giant pale ghost numeral behind each service card */
+:root[data-look='bold'] body .features__list {
+  counter-reset: look-feature;
+}
+:root[data-look='bold'] body .features__item {
+  counter-increment: look-feature;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+:root[data-look='bold'] body .features__item::after {
+  content: counter(look-feature);
+  position: absolute;
+  z-index: -1;
+  right: 0.75rem;
+  bottom: -1.25rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 7rem;
+  line-height: 1;
+  color: var(--color-text);
+  opacity: 0.06;
+  pointer-events: none;
+}
+:root[data-look='bold'] body .features__title {
+  color: var(--color-text);
+}
+/* Red "01–04" badge riding the top corner of each step card */
+:root[data-look='bold'] body .steps--cards .steps__list {
+  counter-reset: look-step;
+  row-gap: var(--space-10);
+}
+:root[data-look='bold'] body .steps--cards .steps__item {
+  counter-increment: look-step;
+  position: relative;
+  padding-top: var(--space-8);
+  background: var(--color-surface);
+  box-shadow: 0 6px 18px rgb(35 45 57 / 0.08);
+  border-color: transparent;
+}
+:root[data-look='bold'] body .steps--cards .steps__number {
+  position: absolute;
+  top: -1.4rem;
+  right: 1.25rem;
+  width: 2.8rem;
+  height: 2.8rem;
+  font-size: 0;
+  box-shadow: 0 0 0 4px var(--color-surface);
+}
+:root[data-look='bold'] body .steps--cards .steps__number::before {
+  content: counter(look-step, decimal-leading-zero);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+/* Navy facts band with red figures; full-width hot-red CTA strip */
+:root[data-look='bold'] body .stats {
+  background: var(--color-footer-bg);
+}
+:root[data-look='bold'] body .stats__value {
+  color: var(--color-primary-light);
+}
+:root[data-look='bold'][data-look-palette] body .cta {
+  --color-primary: #e8151f;
+}
+:root[data-look='bold'] body .pricing__price {
+  color: var(--color-primary);
+}
+
+/* ------------------------------------------
+   sport: navy-led, short red dash after every heading,
+   solid red panels against photos, red-dot timeline, square corners
+   ------------------------------------------ */
+:root[data-look='sport'] {
+  --font-sans: 'Roboto Variable', system-ui, sans-serif;
+  --font-display: 'Montserrat Variable', system-ui, sans-serif;
+  --heading-weight: 800;
+  --heading-tracking: -0.015em;
+  --radius-card: 0px;
+  --radius-media: 0px;
+  --radius-button: 3px;
+}
+:root[data-look='sport'][data-look-palette] {
+  --color-primary: #e31e24;
+  --color-primary-light: #f04a4f;
+  --color-primary-dark: #b3141a;
+  --color-on-primary: #ffffff;
+  --color-accent: #1a237e;
+  --color-accent-light: #3949ab;
+  --color-accent-dark: #e31e24;
+  --color-on-accent: #ffffff;
+  --color-text: #0a1c4c;
+  --color-text-secondary: #4a5568;
+  --color-text-muted: #637083;
+  --color-background: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f3f4f6;
+  --color-surface-elevated: #ffffff;
+  --color-border: #e2e6ea;
+  --color-footer-bg: #0b1437;
+  --overlay-dark-medium: rgb(11 20 55 / 0.6);
+  --overlay-dark-heavy: rgb(11 20 55 / 0.8);
+}
+/* Navy cap on the header */
+:root[data-look='sport'] body .site-header {
+  border-top: 5px solid var(--color-accent);
+}
+/* The signature: a short red dash after every section heading. It hangs off
+   the heading's last visible part: the h2 itself for a bare heading, else the
+   text span or, when set, the accent span. On the h2 it would land after the
+   space SectionHead keeps between the two spans.
+   Never on the hero or page header, whose headings sit on a photo. */
+:root[data-look='sport']
+  body
+  .sec:not(.hero, .page-header)
+  .sec-heading:not(:has(> span))::after,
+:root[data-look='sport']
+  body
+  .sec:not(.hero, .page-header)
+  .sec-heading:has(> .sec-heading__accent[hidden])
+  > .sec-heading__text::after,
+:root[data-look='sport']
+  body
+  .sec:not(.hero, .page-header)
+  .sec-heading
+  > .sec-heading__accent:not([hidden])::after {
+  content: '';
+  display: inline-block;
+  width: 2.5rem;
+  height: 3px;
+  margin-left: 0.85rem;
+  vertical-align: middle;
+  background: var(--color-primary);
+}
+:root[data-look='sport'] body .sec-eyebrow {
+  color: var(--color-primary);
+  letter-spacing: 0.14em;
+}
+:root[data-look='sport'][data-look-palette] body .sec-eyebrow {
+  color: var(--color-accent);
+}
+/* Grey band with a fine diagonal pin-stripe under the service cards */
+:root[data-look='sport'] body :is(.features, .testimonials) {
+  background:
+    repeating-linear-gradient(135deg, rgb(10 28 76 / 0.035) 0 1px, transparent 1px 9px),
+    var(--color-surface-alt);
+}
+/* Flat white cards with a red bottom rule */
+:root[data-look='sport'] body :is(.features__item, .testimonials__figure) {
+  border: 0;
+  border-bottom: 3px solid var(--color-primary);
+  box-shadow: 0 4px 14px rgb(10 28 76 / 0.07);
+}
+/* Red-dot timeline for steps */
+:root[data-look='sport'] body .steps__number {
+  width: 3.5rem;
+  height: 3.5rem;
+  box-shadow: 0 0 0 6px color-mix(in oklab, var(--color-primary) 18%, transparent);
+}
+:root[data-look='sport'] body .steps--timeline .steps__list {
+  padding-left: calc(var(--space-16) + 1rem);
+}
+:root[data-look='sport'] body .steps--timeline .steps__list::before {
+  left: 1.7rem;
+  width: 3px;
+}
+:root[data-look='sport'] body .steps--timeline .steps__number {
+  left: calc((var(--space-16) + 1rem) * -1);
+}
+/* Navy facts band (the site's dark on its own palette) */
+:root[data-look='sport'] body .stats {
+  background: var(--color-footer-bg);
+}
+:root[data-look='sport'][data-look-palette] body .stats {
+  background: var(--color-accent);
+}
+:root[data-look='sport'][data-look-palette] body .stats__value {
+  color: #ffffff;
+}
+:root[data-look='sport'] body .stats__value::after {
+  content: '';
+  display: block;
+  width: 2rem;
+  height: 3px;
+  margin: var(--space-2) auto 0;
+  background: var(--color-primary);
+}
+/* Red label plates overlapping the bottom of each project photo */
+:root[data-look='sport'] body .gallery .gallery__figure {
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: none;
+}
+:root[data-look='sport'] body .gallery__caption {
+  position: relative;
+  margin: -1.4rem var(--space-4) 0;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: 700;
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+/* Team names carry the red dash too */
+:root[data-look='sport'] body .team__name::after {
+  content: '';
+  display: inline-block;
+  width: 1.5rem;
+  height: 2px;
+  margin-left: 0.6rem;
+  vertical-align: middle;
+  background: var(--color-primary);
+}
+:root[data-look='sport'] body :is(.btn, .sec-eyebrow) {
+  text-transform: uppercase;
+}
+
+/* Eyebrows on a photo scrim keep the scrim's ink, in both new looks */
+:root:is([data-look='bold'], [data-look='sport'])
+  body
+  :is(.hero--overlay, .page-header--overlay)
+  .sec-eyebrow {
+  color: var(--color-text-inverse);
+}
+/* Navy eyebrows would vanish on dark paper */
+:root[data-theme='dark'][data-look='sport'][data-look-palette] body .sec-eyebrow {
+  color: var(--color-primary-light);
+}
+:root[data-theme='dark'][data-look='sport'][data-look-palette]
+  body
+  :is(.hero--overlay, .page-header--overlay)
+  .sec-eyebrow {
+  color: var(--color-text-inverse);
+}
+
+/* ------------------------------------------
+   Dark bands, shared: the selectors each look sends to "dark"
+   ------------------------------------------ */
+:root[data-look='rounded'] :is(.hero, .page-header, .cta),
+:root[data-look='rounded'] .testimonials,
+:root[data-look='rustic'] :is(.stats, .team, .cta),
+:root[data-look='zen'] :is(.stats, .cta),
+:root[data-look='bold'] .stats,
+:root[data-look='sport'] .stats {
+  --color-text: var(--color-footer-text);
+  --color-text-secondary: color-mix(in oklab, var(--color-footer-text) 82%, transparent);
+  --color-text-muted: var(--color-footer-text-muted);
+  --color-border: color-mix(in oklab, var(--color-footer-text) 18%, transparent);
+  color: var(--color-text);
+}
+/* On the site's own palette, brand-coloured text in a dark band takes the
+   footer's accent, which the palette pairs with --color-footer-bg. Buttons
+   keep the primary: their label colour is paired with it. */
+:root[data-look='rounded']:not([data-look-palette])
+  :is(.hero, .page-header, .cta, .testimonials)
+  :is(.sec-eyebrow, .sec-heading__accent, .stats__value, a:not(.btn)),
+:root[data-look='rustic']:not([data-look-palette])
+  :is(.stats, .team, .cta)
+  :is(.sec-eyebrow, .sec-heading__accent, .stats__value, .team__role, a:not(.btn)),
+:root[data-look='zen']:not([data-look-palette])
+  :is(.stats, .cta)
+  :is(.sec-eyebrow, .sec-heading__accent, .stats__value, a:not(.btn)),
+:root:is([data-look='bold'], [data-look='sport']):not([data-look-palette])
+  .stats
+  :is(.sec-eyebrow, .sec-heading__accent, .stats__value, a:not(.btn)) {
+  color: var(--color-footer-accent);
+}
+/* Outline buttons in those bands take the footer's ink (the primary may be
+   dark). The cta band already pairs its outline with on-primary. */
+:root[data-look='rounded']:not([data-look-palette])
+  :is(.hero, .page-header, .testimonials)
+  .btn-outline:not(:hover) {
+  border-color: var(--color-footer-text);
+  color: var(--color-footer-text);
+}
+/* With the look's own palette the bands keep its exact inks */
+:root[data-look='rounded'][data-look-palette] :is(.hero, .page-header, .cta),
+:root[data-look='rounded'][data-look-palette] .testimonials,
+:root[data-look='rustic'][data-look-palette] :is(.stats, .team, .cta),
+:root[data-look='zen'][data-look-palette] :is(.stats, .cta),
+:root[data-look='bold'][data-look-palette] .stats,
+:root[data-look='sport'][data-look-palette] .stats {
+  --color-text: #ffffff;
+  --color-text-secondary: rgb(255 255 255 / 0.82);
+  --color-text-muted: rgb(255 255 255 / 0.65);
+  --color-border: rgb(255 255 255 / 0.18);
+}
+:root[data-look='zen'] .stats {
+  background: var(--color-footer-bg);
+}
+:root[data-look='zen'][data-look-palette] .stats {
+  background: var(--color-accent);
+}
+/* Cards inside a dark band become translucent glass */
+:root[data-look='rounded'] .testimonials__figure,
+:root[data-look='rustic'] .team__item {
+  background: rgb(255 255 255 / 0.1);
+  backdrop-filter: blur(6px);
+  border-color: rgb(255 255 255 / 0.2);
+}
+:root[data-look='rustic'][data-look-palette] .team__item {
+  --color-primary: var(--color-accent-light);
+}
+:root[data-look='rounded'] .testimonials__rating {
+  color: #ffd166;
+}
+
+/* Dark mode, with the look's palette: keep its hue, swap the paper. On the
+   site's own palette its dark tokens already apply. */
+:root[data-theme='dark'][data-look][data-look-palette] {
+  --color-text: oklch(0.96 0.01 60);
+  --color-text-secondary: oklch(0.85 0.01 60);
+  --color-text-muted: oklch(0.7 0.01 60);
+  --color-background: oklch(0.16 0.01 60);
+  --color-surface: oklch(0.21 0.01 60);
+  --color-surface-alt: oklch(0.24 0.01 60);
+  --color-surface-elevated: oklch(0.26 0.01 60);
+  --color-border: oklch(0.32 0.01 60);
+}
+:root[data-theme='dark'][data-look='rounded'][data-look-palette] {
+  --color-background: #070e17;
+  --color-surface: #0f1d29;
+  --color-surface-alt: #13283a;
+  --color-surface-elevated: #16293a;
+}

@@ -1,0 +1,109 @@
+---
+import type { SectionData } from './schemas';
+import SectionHead from './parts/SectionHead.astro';
+
+interface Props {
+  data: SectionData<'pricing'>;
+  variant: string;
+  tone?: string;
+}
+
+const { data, variant, tone = 'default' } = Astro.props;
+---
+
+<section
+  class:list={['sec', 'pricing', `pricing--${variant}`, tone !== 'default' && `tone--${tone}`]}
+>
+  <div class="container">
+    <SectionHead
+      heading={data.heading}
+      headingAccent={data.heading_accent}
+      subheading={data.subheading}
+    />
+    <ul class="pricing__list">
+      {
+        data.plans.map((plan) => (
+          <li class:list={['pricing__plan', plan.featured && 'pricing__plan--featured']}>
+            <h3 class="pricing__name">{plan.name}</h3>
+            <p class="pricing__price">{plan.price}</p>
+            <p class="pricing__period" hidden={!plan.period}>
+              {plan.period}
+            </p>
+            <ul class="pricing__perks">
+              {plan.perks.map((perk) => (
+                <li
+                  class:list={['pricing__perk', !perk.included && 'pricing__perk--excluded']}
+                  aria-label={perk.included ? undefined : `${perk.detail}, not included`}
+                >
+                  {perk.detail}
+                </li>
+              ))}
+            </ul>
+            <a class="btn btn-primary pricing__cta" href={plan.cta.href}>
+              {plan.cta.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .pricing__list {
+    display: grid;
+    gap: var(--space-8);
+    margin-top: var(--space-10);
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  }
+  .pricing__plan {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-6) 0;
+    border-top: 2px solid var(--color-primary);
+  }
+  /* cards: each plan a raised card */
+  .pricing--cards .pricing__plan {
+    padding: var(--space-8);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-md);
+  }
+  .pricing__price {
+    font-size: var(--text-4xl);
+    font-weight: 800;
+    margin: var(--space-2) 0 0;
+  }
+  .pricing__period {
+    color: var(--color-text-muted);
+  }
+  .pricing__perks {
+    flex: 1;
+    padding-left: var(--space-5);
+    margin: var(--space-4) 0 var(--space-6);
+  }
+
+  /* featured: the recommended plan (data.plans[].featured) */
+  .pricing__plan--featured {
+    border-top-width: 4px;
+  }
+  .pricing--default .pricing__plan--featured {
+    padding-inline: var(--space-6);
+    background: var(--color-surface-alt);
+  }
+  .pricing--cards .pricing__plan--featured {
+    border: 2px solid var(--color-primary);
+    box-shadow: var(--shadow-lg);
+  }
+  @media (min-width: 900px) {
+    .pricing--cards .pricing__plan--featured {
+      transform: translateY(calc(var(--space-3) * -1));
+    }
+  }
+  /* excluded perk: listed, struck through */
+  .pricing__perk--excluded {
+    color: var(--color-text-muted);
+    text-decoration: line-through;
+  }
+</style>

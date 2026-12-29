@@ -1,0 +1,59 @@
+---
+import type { SectionData } from './schemas';
+import SectionHead from './parts/SectionHead.astro';
+import Media from './parts/Media.astro';
+
+interface Props {
+  data: SectionData<'faq'>;
+  variant: string;
+  tone?: string;
+}
+
+const { data, variant, tone = 'default' } = Astro.props;
+---
+
+<section class:list={['sec', 'faq', `faq--${variant}`, tone !== 'default' && `tone--${tone}`]}>
+  <div class="container faq__inner">
+    <SectionHead
+      heading={data.heading}
+      headingAccent={data.heading_accent}
+      subheading={data.subheading}
+    />
+    <div class="faq__list">
+      {
+        data.questions.map((q) => (
+          <details class="faq__item">
+            <summary class="faq__question">{q.question}</summary>
+            <div class="faq__answer">
+              <p>{q.answer}</p>
+            </div>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+  {/* Section photo: the last child, so the container stays ./div (tagger 2026-11-27 §1). */}
+  <Media image={data.image} class="faq__photo" />
+</section>
+
+<style>
+  .faq__inner {
+    max-width: 48rem;
+  }
+  .faq__list {
+    margin-top: var(--space-8);
+  }
+  .faq__item {
+    border-bottom: 1px solid var(--color-border);
+    padding: var(--space-4) 0;
+  }
+  .faq__question {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: var(--text-lg);
+  }
+  .faq__answer {
+    padding-top: var(--space-3);
+    color: var(--color-text-secondary);
+  }
+</style>

@@ -1,0 +1,34 @@
+---
+/**
+ * Eyebrow, heading and subheading. Every slot is always rendered (hidden when
+ * empty) so a missing optional field never shifts its siblings' positions:
+ * the tagger locates fields by per-tag XPath (`./div/p[2]`).
+ *
+ * The heading is two spans: the heading text, then its accent (the highlighted
+ * half of a two-tone heading), hidden when empty. `heading` binds to
+ * `h2/span[1]`, the accent to `h2/span[2]`. The space between them stays
+ * outside both spans (tagger Wave 1 answers, 2026-11-27 §2.1).
+ */
+interface Props {
+  eyebrow?: string;
+  heading?: string;
+  headingAccent?: string;
+  subheading?: string;
+  /** 1 on the page's first section (hero, page_header), otherwise 2. */
+  level?: 1 | 2;
+}
+
+const { eyebrow, heading, headingAccent, subheading, level = 2 } = Astro.props;
+const Heading = level === 1 ? 'h1' : 'h2';
+---
+
+<div class="sec-head">
+  <p class="sec-eyebrow" hidden={!eyebrow}>{eyebrow}</p>
+  <Heading class="sec-heading" hidden={!heading}
+    ><span class="sec-heading__text">{heading}</span>{' '}<span
+      class="sec-heading__accent"
+      hidden={!headingAccent}>{headingAccent}</span
+    ></Heading
+  >
+  <p class="sec-subheading" hidden={!subheading}>{subheading}</p>
+</div>

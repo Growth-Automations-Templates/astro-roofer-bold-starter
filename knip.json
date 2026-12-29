@@ -1,0 +1,13 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": [
+    "src/pages/**/*.{astro,ts,tsx,md,mdx}",
+    "src/content.config.ts",
+    "src/site.config.ts",
+    "astro.config.mjs",
+    "eslint.config.mjs"
+  ],
+  "project": ["src/**/*.{astro,ts,tsx,js,mjs,css}"],
+  "ignore": ["**/*.d.ts", "dist/**", ".astro/**"],
+  "ignoreDependencies": ["@astrojs/check", "@typescript-eslint/parser"]
+}

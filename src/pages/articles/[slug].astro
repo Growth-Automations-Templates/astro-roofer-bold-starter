@@ -1,0 +1,33 @@
+---
+/**
+ * Article pages for the sample `articles` collection, so `blog_posts` cards
+ * link somewhere in the template. The cleanersV2 pipeline writes a detail
+ * route per real collection and replaces this one with its own.
+ */
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('articles');
+  return entries.map((entry) => ({ params: { slug: entry.data.slug }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<BaseLayout title={entry.data.title} description={entry.data.excerpt || entry.data.title}>
+  <article class="container article">
+    <h1>{entry.data.title}</h1>
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .article {
+    max-width: 48rem;
+    padding-block: var(--space-16);
+  }
+</style>

@@ -1,0 +1,240 @@
+---
+/**
+ * Renders only from siteConfig, so every value here is edited once, in Site
+ * Config. Link groups carry their own heading; the contact and hours blocks
+ * keep their wrappers and hide when empty, so clearing a value never changes
+ * the footer's DOM. Social links render for every platform present.
+ */
+import { siteConfig } from '../../site.config';
+import SocialIcon from '@components/common/SocialIcon.astro';
+import { hoursDisplay } from '../../facts/facts';
+
+const { name, tagline, contact, social, hours, footerLinks, footer } = siteConfig;
+const currentYear = new Date().getFullYear();
+// The phone and email links render even when empty, inside their hidden
+// wrappers, so the DOM is the same whatever the data and an empty value stays
+// editable (SECTION-CONTRACT 7.5b).
+const tel = contact.phone.replace(/[^\d+]/g, '');
+const cityLine = [contact.address.city, contact.address.state, contact.address.zip]
+  .filter(Boolean)
+  .join(' ');
+const hasContact = Boolean(contact.phone || contact.email || contact.address.street || cityLine);
+const socialLinks = Object.entries(social).filter(([, url]) => Boolean(url));
+// Readable hours, written from the rows (src/facts/facts.ts). Display only:
+// owners edit hours in Site Config. Invalid rows are left out.
+const hoursRows = hoursDisplay(hours, siteConfig.language);
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-section footer-brand">
+        <p class="footer-name">{name}</p>
+        <p class="footer-tagline" hidden={!tagline}>{tagline}</p>
+      </div>
+
+      {/* Own container, so adding a link group never shifts the contact and hours paths. */}
+      <div class="footer-groups">
+        {
+          footerLinks.map((group) => (
+            <div class="footer-section footer-group">
+              <h3 class="footer-heading">{group.heading}</h3>
+              <ul class="footer-links">
+                {group.links.map((link) => (
+                  <li>
+                    <a href={link.href}>{link.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="footer-section footer-contact" hidden={!hasContact}>
+        <h3 class="footer-heading">{footer.contactHeading}</h3>
+        <address class="footer-address">
+          <p class="footer-street" hidden={!contact.address.street}>{contact.address.street}</p>
+          <p class="footer-city" hidden={!cityLine}>{cityLine}</p>
+          <p class="footer-phone" hidden={!contact.phone}>
+            <a href={`tel:${tel}`}>{contact.phone}</a>
+          </p>
+          <p class="footer-email" hidden={!contact.email}>
+            <a href={`mailto:${contact.email}`}>{contact.email}</a>
+          </p>
+        </address>
+      </div>
+
+      <div class="footer-section footer-hours-section" hidden={hoursRows.length === 0}>
+        <h3 class="footer-heading">{footer.hoursHeading}</h3>
+        <ul class="footer-hours">
+          {
+            hoursRows.map((item) => (
+              <li>
+                <span class="days">{item.days}</span>
+                <span class="time">{item.time}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <ul class="footer-social" hidden={socialLinks.length === 0}>
+      {
+        socialLinks.map(([platform, url]) => (
+          <li>
+            <a href={url} target="_blank" rel="noopener noreferrer" aria-label={platform}>
+              <SocialIcon platform={platform} />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="footer-bottom">
+      <p class="footer-copyright">&copy; {currentYear} {name}</p>
+      <p class="footer-legal" hidden={!footer.legal}>{footer.legal}</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    /* A rebuilt site's tokens.css names it --color-footer-surface. */
+    background-color: var(--color-footer-bg, var(--color-footer-surface));
+    border-top: 1px solid var(--color-footer-border);
+    padding: 4rem 0 2rem;
+    margin-top: auto;
+    color: var(--color-footer-text);
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: repeat(1, 1fr);
+    gap: 2rem;
+    margin-bottom: 3rem;
+  }
+
+  @media (min-width: 640px) {
+    .footer-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .footer-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  /* The groups take their own grid cells, as if the wrapper weren't there. */
+  .footer-groups {
+    display: contents;
+  }
+
+  .footer-heading {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: var(--color-footer-text);
+  }
+
+  .footer-address {
+    font-style: normal;
+    color: var(--color-footer-text-muted);
+    line-height: 1.8;
+  }
+
+  .footer-address a {
+    color: var(--color-footer-text-muted);
+  }
+
+  .footer-address a:hover {
+    color: var(--color-footer-accent);
+  }
+
+  .footer-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .footer-links li {
+    margin-bottom: 0.5rem;
+  }
+
+  .footer-links a {
+    color: var(--color-footer-text-muted);
+  }
+
+  .footer-links a:hover {
+    color: var(--color-footer-accent);
+  }
+
+  .footer-hours {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .footer-hours li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+    color: var(--color-footer-text-muted);
+  }
+
+  .footer-hours .days {
+    font-weight: 500;
+    color: var(--color-footer-text);
+  }
+
+  .footer-social {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 2rem 0;
+    border-top: 1px solid var(--color-footer-border);
+    border-bottom: 1px solid var(--color-footer-border);
+  }
+
+  .footer-social a {
+    color: var(--color-footer-text-muted);
+    transition: color var(--transition-fast);
+  }
+
+  .footer-social a:hover {
+    color: var(--color-footer-accent);
+  }
+
+  .footer-bottom {
+    text-align: center;
+    padding-top: 2rem;
+    color: var(--color-footer-text-muted);
+    font-size: 0.875rem;
+  }
+
+  .footer-bottom p {
+    margin: 0.25rem 0;
+  }
+
+  .footer-name {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--color-footer-text);
+    margin: 0;
+  }
+
+  .footer-tagline {
+    color: var(--color-footer-text-muted);
+    margin-top: 0.5rem;
+  }
+
+  .footer-address p {
+    margin: 0;
+  }
+</style>

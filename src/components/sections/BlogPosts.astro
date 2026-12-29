@@ -1,0 +1,163 @@
+---
+/**
+ * The newest entries of a content collection. Display-only by design: the
+ * cards are a sorted, sliced projection of the collection, which is edited in
+ * the CMS Collections tab. Only the heading and subheading are section data.
+ */
+import { getCollection } from 'astro:content';
+import { collections } from '../../content.config';
+import type { SectionData } from './schemas';
+import SectionHead from './parts/SectionHead.astro';
+import Media from './parts/Media.astro';
+
+interface Props {
+  data: SectionData<'blog_posts'>;
+  variant: string;
+  tone?: string;
+}
+
+interface Post {
+  slug: string;
+  title: string;
+  date?: string;
+  category?: string;
+  excerpt?: string;
+  featuredImage?: string;
+  featuredImageAlt?: string;
+}
+
+const { data, variant, tone = 'default' } = Astro.props;
+if (!(data.collection in collections)) {
+  throw new Error(
+    `[sections] blog_posts lists collection "${data.collection}", which content.config.ts does not define (${Object.keys(collections).join(', ')})`,
+  );
+}
+// The collection name is data, so it cannot be a literal union at type level.
+const entries = (await getCollection(data.collection as never)) as { data: Post }[];
+// Equal dates fall back to the slug, or tied cards keep getCollection's order,
+// which changes from build to build, and the tagger's instantiator (which sorts
+// the same way) would pair one card's title with another's link. Code-point
+// order, not localeCompare: slugs mix `_` and `-`, which locales collate apart.
+const posts = entries
+  .map((e) => e.data)
+  .sort(
+    (a, b) =>
+      (b.date ? Date.parse(b.date) : 0) - (a.date ? Date.parse(a.date) : 0) ||
+      (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0),
+  )
+  .slice(0, data.limit);
+// Dates are calendar days ("2026-09-14"). Format them in UTC, or a visitor
+// west of UTC sees the day before.
+const formatDate = (d?: string) =>
+  d
+    ? new Date(d).toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        timeZone: 'UTC',
+      })
+    : '';
+---
+
+<section
+  class:list={[
+    'sec',
+    'blog-posts',
+    `blog-posts--${variant}`,
+    tone !== 'default' && `tone--${tone}`,
+  ]}
+>
+  <div class="container">
+    <SectionHead
+      heading={data.heading}
+      headingAccent={data.heading_accent}
+      subheading={data.subheading}
+    />
+    <ul class="blog-posts__list">
+      {
+        posts.map((post) => (
+          <li class="blog-posts__item">
+            <a class="blog-posts__card" href={`/${data.collection}/${post.slug}`}>
+              <Media
+                image={
+                  post.featuredImage
+                    ? { src: post.featuredImage, alt: post.featuredImageAlt || post.title }
+                    : undefined
+                }
+                class="blog-posts__media"
+              />
+              <div class="blog-posts__body">
+                <p class="blog-posts__category" hidden={!post.category}>
+                  {post.category}
+                </p>
+                <h3 class="blog-posts__title">{post.title}</h3>
+                <p class="blog-posts__excerpt" hidden={!post.excerpt}>
+                  {post.excerpt}
+                </p>
+                <time class="blog-posts__date" datetime={post.date} hidden={!post.date}>
+                  {formatDate(post.date)}
+                </time>
+              </div>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .blog-posts__list {
+    display: grid;
+    gap: var(--space-8);
+    margin-top: var(--space-10);
+  }
+  .blog-posts__card {
+    display: block;
+    color: inherit;
+  }
+  /* list: image beside the text, sized to the column it sits in */
+  .blog-posts--list .blog-posts__card {
+    display: grid;
+    grid-template-columns: minmax(5rem, 30%) 1fr;
+    gap: var(--space-4);
+    align-items: start;
+  }
+  .blog-posts--list .blog-posts__title {
+    font-size: var(--text-base);
+  }
+  .blog-posts--list .blog-posts__excerpt {
+    display: none;
+  }
+  .blog-posts__media :global(img) {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: var(--radius-media);
+  }
+  .blog-posts__category {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-wider);
+    color: var(--color-primary);
+    margin: var(--space-3) 0 0;
+  }
+  .blog-posts__title {
+    font-size: var(--text-xl);
+    margin: var(--space-1) 0;
+  }
+  .blog-posts__excerpt {
+    color: var(--color-text-secondary);
+  }
+  .blog-posts__date {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+  @media (min-width: 768px) {
+    .blog-posts--default .blog-posts__list,
+    .blog-posts--cards .blog-posts__list {
+      grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+    }
+  }
+</style>

@@ -1,0 +1,25 @@
+---
+/**
+ * The one component that renders rich text: a markdown string from section
+ * data. Raw HTML inside the markdown is dropped, not rendered, so pasted
+ * markup can never reach the page through a data field.
+ */
+import { Marked } from 'marked';
+
+interface Props {
+  markdown: string;
+  class?: string;
+}
+
+const { markdown, class: className = '' } = Astro.props;
+
+const marked = new Marked({
+  gfm: true,
+  renderer: {
+    html: () => '',
+  },
+});
+const html = await marked.parse(markdown);
+---
+
+<div class:list={['prose', className]} set:html={html} />

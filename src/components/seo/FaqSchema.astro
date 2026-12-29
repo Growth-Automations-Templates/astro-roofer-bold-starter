@@ -1,0 +1,19 @@
+---
+/**
+ * FAQPage JSON-LD for one page: every question of every `faq` section on it,
+ * in page order, emitted once. Nothing is emitted for a page without one.
+ */
+import { faqSchema } from '../../facts/facts';
+
+interface Props {
+  questions: { question: string; answer: string }[];
+}
+
+const schema = faqSchema(Astro.props.questions);
+---
+
+{
+  schema && (
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(schema, null, 2)} />
+  )
+}

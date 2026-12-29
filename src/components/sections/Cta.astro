@@ -1,0 +1,124 @@
+---
+import type { SectionData } from './schemas';
+import SectionHead from './parts/SectionHead.astro';
+import Actions from './parts/Actions.astro';
+import Media from './parts/Media.astro';
+
+interface Props {
+  data: SectionData<'cta'>;
+  variant: string;
+  tone?: string;
+}
+
+const { data, variant, tone = 'default' } = Astro.props;
+---
+
+<section class:list={['sec', 'cta', `cta--${variant}`, tone !== 'default' && `tone--${tone}`]}>
+  <Media image={data.image} class="cta__media" />
+  <div class="container cta__inner">
+    <SectionHead
+      heading={data.heading}
+      headingAccent={data.heading_accent}
+      subheading={data.subheading}
+    />
+    <Actions cta={data.cta} secondaryCta={data.secondaryCta} />
+  </div>
+</section>
+
+<style>
+  .cta {
+    position: relative;
+    background: var(--color-primary);
+  }
+  .cta :global(.sec-heading),
+  .cta :global(.sec-subheading) {
+    color: var(--color-on-primary);
+  }
+  /* The band is the primary colour, so its button is the reverse pair: the
+     same two colours as the band's own text, readable in any palette. */
+  .cta :global(.btn-primary) {
+    background: var(--color-on-primary);
+    color: var(--color-primary);
+  }
+  .cta :global(.btn-outline) {
+    border-color: var(--color-on-primary);
+    color: var(--color-on-primary);
+  }
+  .cta__media {
+    display: none;
+  }
+  .cta__inner {
+    position: relative;
+    z-index: 1;
+  }
+  .cta--default .cta__inner,
+  .cta--centered .cta__inner,
+  .cta--overlay .cta__inner {
+    text-align: center;
+  }
+  .cta--default :global(.sec-actions),
+  .cta--centered :global(.sec-actions),
+  .cta--overlay :global(.sec-actions) {
+    justify-content: center;
+  }
+
+  /* overlay: the image fills the section behind the copy */
+  .cta--overlay .cta__media {
+    display: block;
+    position: absolute;
+    inset: 0;
+  }
+  .cta--overlay .cta__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .cta--overlay .cta__media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--overlay-dark-heavy);
+  }
+
+  /* compact: one row, copy left, buttons right */
+  .cta--compact {
+    padding: var(--space-10) 0;
+  }
+  @media (min-width: 768px) {
+    .cta--compact .cta__inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-8);
+    }
+  }
+  /* split: the image fills one half, the copy the other */
+  .cta--split {
+    padding: 0;
+    display: grid;
+  }
+  .cta--split .cta__media {
+    display: block;
+  }
+  .cta--split .cta__media :global(img) {
+    width: 100%;
+    height: 100%;
+    min-height: 18rem;
+    object-fit: cover;
+  }
+  .cta--split .cta__inner {
+    padding-block: var(--space-16);
+  }
+  @media (min-width: 900px) {
+    .cta--split {
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+    }
+    .cta--split .cta__inner {
+      max-width: 36rem;
+      margin-inline: 0;
+      padding-inline: var(--space-12);
+    }
+  }
+</style>
