@@ -49,6 +49,10 @@ This starter ships a clean, zero-dependency `<form name="contact" method="POST">
   npm run test:facts && npm run build
   ```
 
+## Included Growth Playbook
+
+This starter includes the paired free Strategy Pack blueprint (**Roofing Launch Pack**, v1) in [`playbook/PLAYBOOK.md`](./playbook/PLAYBOOK.md) and [`playbook/strategy-pack.json`](./playbook/strategy-pack.json) — forms, booking flow, follow-up scripts, and checklists you can copy manually or install in 1 click on a free Growth Hub Slot.
+
 ## Using an AI Coding Agent?
 
 See [`AGENTS.md`](./AGENTS.md) (and [`CLAUDE.md`](./CLAUDE.md)) for safe customization rules for Cursor, Claude Code, Codex, and Antigravity, plus our [free guides & walkthroughs](https://growthautomations.com/guides?utm_source=github&utm_medium=template&utm_campaign=astro-roofer-bold-starter).

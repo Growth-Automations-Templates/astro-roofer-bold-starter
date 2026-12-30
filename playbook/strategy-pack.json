@@ -1,0 +1,470 @@
+{
+  "slug": "roofing-launch-pack",
+  "title": "Roofing Launch Pack",
+  "description": "Built for local roofing contractors to win homeowner trust after wind or hail, qualify roof issues before rolling a truck, follow up high-ticket estimates cleanly, and grow neighborhood referrals.",
+  "version": 1,
+  "changes": null,
+  "definition": {
+    "items": [
+      {
+        "key": "roofing_inspection_request",
+        "kind": "form",
+        "name": "Roof inspection and estimate request",
+        "content": {
+          "fields": [
+            {
+              "name": "name",
+              "type": "text",
+              "label": "Your name",
+              "required": true
+            },
+            {
+              "name": "phone",
+              "type": "tel",
+              "label": "Phone number",
+              "required": true
+            },
+            {
+              "name": "email",
+              "type": "email",
+              "label": "Email address",
+              "required": true
+            },
+            {
+              "name": "address_or_town",
+              "type": "text",
+              "label": "Property town or ZIP code",
+              "required": true
+            },
+            {
+              "name": "roof_issue",
+              "type": "select",
+              "label": "What prompted your roof check?",
+              "options": [
+                "Active roof leak or ceiling stain",
+                "Recent wind or hail storm check",
+                "Missing shingles or aging roof replacement",
+                "Flashing, skylight, or chimney leak",
+                "Gutter or storm exterior check"
+              ],
+              "required": true
+            },
+            {
+              "name": "roof_type",
+              "type": "select",
+              "label": "Current roof material",
+              "options": [
+                "Asphalt shingles",
+                "Metal roof",
+                "Flat or low-slope",
+                "Tile or slate",
+                "Not sure"
+              ]
+            },
+            {
+              "name": "message",
+              "type": "textarea",
+              "label": "Anything helpful to know before we inspect?",
+              "required": true,
+              "placeholder": "Approximate roof age, leak room, or best days to walk the roof."
+            }
+          ],
+          "submitText": "Request roof inspection",
+          "description": "Captures roof issue, roof material, and address before sending an estimator.",
+          "successMessage": "Thanks. We received your roof inspection request and will confirm a convenient window within 1 business day."
+        },
+        "widgetKey": "contact_quote"
+      },
+      {
+        "key": "roofing_storm_callback",
+        "kind": "form",
+        "name": "Quick local roofing callback",
+        "content": {
+          "fields": [
+            {
+              "name": "name",
+              "type": "text",
+              "label": "Your name",
+              "required": true
+            },
+            {
+              "name": "phone",
+              "type": "tel",
+              "label": "Phone number",
+              "required": true
+            },
+            {
+              "name": "address_or_town",
+              "type": "text",
+              "label": "Town or ZIP code",
+              "required": true
+            },
+            {
+              "name": "need",
+              "type": "select",
+              "label": "Type of help",
+              "options": [
+                "Active leak repair",
+                "Storm or hail inspection",
+                "Full replacement estimate"
+              ]
+            }
+          ],
+          "submitText": "Request callback",
+          "description": "Fast callback form for storm damage or urgent leak checks.",
+          "successMessage": "Got it. Our local estimator will reach out shortly."
+        },
+        "widgetKey": "home_callback"
+      },
+      {
+        "key": "roofing_inspection_slot",
+        "kind": "booking_type",
+        "name": "On-site roof inspection",
+        "content": {
+          "summary": "A local roofer inspects shingles, flashing, and attic decking, shares clear photos of what we find, and gives an honest repair or replacement quote.",
+          "durationMinutes": 45
+        },
+        "widgetKey": "services_estimate"
+      },
+      {
+        "key": "roofing_jobs",
+        "kind": "pipeline",
+        "name": "Roofing Jobs",
+        "content": {
+          "stages": [
+            {
+              "key": "new",
+              "name": "New",
+              "rottenDays": 1,
+              "probability": 10
+            },
+            {
+              "key": "inspected",
+              "name": "Inspected",
+              "rottenDays": 4,
+              "probability": 35
+            },
+            {
+              "key": "quoted",
+              "name": "Quoted",
+              "rottenDays": 10,
+              "probability": 50
+            },
+            {
+              "key": "scheduled",
+              "name": "Scheduled",
+              "rottenDays": null,
+              "probability": 85
+            },
+            {
+              "key": "done",
+              "name": "Done",
+              "rottenDays": null,
+              "probability": 100
+            }
+          ],
+          "markers": {
+            "done": "done",
+            "quoted": "quoted"
+          }
+        }
+      },
+      {
+        "key": "roofing_quote_follow_up",
+        "kind": "follow_up",
+        "name": "Roofing estimate follow-up",
+        "content": {
+          "steps": [
+            {
+              "body": "<p>Hi {{firstName|there}},</p><p>Just making sure the roof photos and written options we sent arrived clearly. Happy to walk through shingle warranties, ventilation details, or repair vs. replacement scope anytime.</p><p>Reply here or call {{businessPhone}} with any questions.</p><p>{{businessName}}</p>",
+              "subject": "Checking in on your roof inspection and quote — {{businessName}}",
+              "waitDays": 2
+            },
+            {
+              "body": "<p>Hi {{firstName|there}},</p><p>One quick final check-in on your roof estimate from {{businessName}}. If you went another direction, no hard feelings — and if you would like to reserve a crew date or tweak the scope, reply here or call {{businessPhone}}.</p><p>{{businessName}}<br>{{businessPhone}}</p>",
+              "subject": "Still comparing roofing options?",
+              "waitDays": 4
+            }
+          ],
+          "description": "Two calm follow-ups after sending a roof quote: Day 2 and Day 6, stopping on reply."
+        }
+      },
+      {
+        "key": "roofing_quoted_starts_follow_up",
+        "kind": "stage_trigger",
+        "name": "Moving a job to Quoted starts estimate follow-up",
+        "content": {
+          "stage": "quoted",
+          "action": "start_follow_up",
+          "followUp": "roofing_quote_follow_up",
+          "pipeline": "roofing_jobs"
+        }
+      },
+      {
+        "key": "roofing_handoff_referrals",
+        "kind": "task_book",
+        "name": "Final cleanup, review, and neighbor referral check",
+        "content": {
+          "steps": [
+            {
+              "key": "magnet_sweep_photos",
+              "who": "job_owner",
+              "why": "Clean yards and finished roof photos win both reviews and neighbors.",
+              "title": "Complete nail magnet sweep, snap after-photos, and send Google review link",
+              "dueDays": 1
+            },
+            {
+              "key": "first_rain_check",
+              "who": "job_owner",
+              "why": "Homeowners who just replaced a roof know which neighbors have aging shingles.",
+              "title": "Check in after install to confirm clean cleanup and ask for neighbor referrals",
+              "dueDays": 14
+            },
+            {
+              "key": "annual_storm_check",
+              "who": "installer",
+              "why": "Reinforces local longevity over out-of-town storm chasers.",
+              "title": "12-month warranty and post-storm roof check courtesy note",
+              "dueDays": 365
+            }
+          ],
+          "description": "Turns every finished roof into proof photos, local reviews, and street referrals."
+        }
+      },
+      {
+        "key": "roofing_done_starts_checklist",
+        "kind": "stage_trigger",
+        "name": "Moving a job to Done starts review and referral checklist",
+        "content": {
+          "stage": "done",
+          "action": "start_checklist",
+          "pipeline": "roofing_jobs",
+          "checklist": "roofing_handoff_referrals"
+        }
+      },
+      {
+        "key": "weekly_posting_times",
+        "kind": "social_schedule",
+        "name": "Weekly posting times",
+        "content": {
+          "times": [
+            {
+              "day": 2,
+              "time": "08:30",
+              "networks": [
+                "facebook",
+                "linkedin"
+              ]
+            },
+            {
+              "day": 4,
+              "time": "12:00",
+              "networks": [
+                "facebook",
+                "instagram"
+              ]
+            },
+            {
+              "day": 6,
+              "time": "09:30",
+              "networks": [
+                "facebook"
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "plays": [
+      {
+        "key": "enquiry",
+        "why": "Collects roof issue, material, and town upfront before sending an estimator.",
+        "lane": "customer",
+        "when": {
+          "kind": "in_order"
+        },
+        "items": [
+          "roofing_inspection_request",
+          "roofing_storm_callback"
+        ],
+        "title": "Homeowner requests a storm check or roof estimate",
+        "onByDefault": true,
+        "buyerMayChange": true
+      },
+      {
+        "key": "job_opens",
+        "why": "Nothing sits buried in missed calls, texts, or a messy inbox.",
+        "lane": "automatic",
+        "when": {
+          "kind": "stage",
+          "stage": "new"
+        },
+        "items": [
+          "roofing_jobs"
+        ],
+        "title": "Every new request opens under New",
+        "onByDefault": true,
+        "buyerMayChange": true
+      },
+      {
+        "key": "book_slot",
+        "why": "Turns storm anxiety into a confirmed inspection window without phone tag.",
+        "lane": "customer",
+        "when": {
+          "kind": "in_order"
+        },
+        "items": [
+          "roofing_inspection_slot"
+        ],
+        "title": "Homeowner picks an on-site roof inspection slot",
+        "onByDefault": false,
+        "buyerMayChange": true
+      },
+      {
+        "key": "mark_quoted",
+        "why": "Starts the calm estimate follow-up automatically while crews stay on roofs.",
+        "lane": "owner",
+        "when": {
+          "kind": "stage",
+          "stage": "quoted"
+        },
+        "items": [
+          "roofing_quoted_starts_follow_up"
+        ],
+        "title": "Send photos and written quote, then move job to Quoted",
+        "onByDefault": false,
+        "buyerMayChange": true
+      },
+      {
+        "key": "auto_follow_up",
+        "why": "Keeps high-ticket roof quotes moving and stops the moment the owner replies.",
+        "lane": "automatic",
+        "when": {
+          "kind": "stage",
+          "stage": "quoted"
+        },
+        "items": [
+          "roofing_quote_follow_up"
+        ],
+        "title": "Two calm estimate check-ins run automatically",
+        "onByDefault": false,
+        "buyerMayChange": true
+      },
+      {
+        "key": "post_job_checklist",
+        "why": "Builds local proof photos and neighborhood word of mouth from every roof.",
+        "lane": "owner",
+        "when": {
+          "kind": "stage",
+          "stage": "done"
+        },
+        "items": [
+          "roofing_done_starts_checklist",
+          "roofing_handoff_referrals"
+        ],
+        "title": "Complete final cleanup, review ask, and referral follow-up",
+        "onByDefault": true,
+        "buyerMayChange": true
+      },
+      {
+        "key": "weekly_social",
+        "why": "Proves you are an active local crew long before the next hailstorm hits.",
+        "lane": "owner",
+        "when": {
+          "kind": "every",
+          "every": "week"
+        },
+        "items": [
+          "weekly_posting_times"
+        ],
+        "title": "Share weekly roof before-and-after photos and storm tips",
+        "onByDefault": true,
+        "buyerMayChange": true
+      }
+    ],
+    "questions": [
+      {
+        "key": "shop_name",
+        "help": "Shown as the sender on your follow-up emails.",
+        "label": "What is your roofing company called?",
+        "target": {
+          "kind": "live",
+          "field": "businessName"
+        },
+        "required": true
+      },
+      {
+        "key": "shop_phone",
+        "help": "Printed in your emails so customers can call instead of replying.",
+        "label": "Best phone number for storm and inspection calls",
+        "target": {
+          "kind": "live",
+          "field": "businessPhone"
+        },
+        "required": true
+      },
+      {
+        "key": "shop_street",
+        "help": "Emails to customers must show a postal address.",
+        "label": "Office or mailing address",
+        "target": {
+          "kind": "live",
+          "field": "businessAddress"
+        }
+      },
+      {
+        "key": "shop_city",
+        "label": "Primary town or service hub",
+        "target": {
+          "kind": "live",
+          "field": "businessCity"
+        }
+      },
+      {
+        "key": "shop_hours",
+        "help": "For example: Mon to Fri, 7 to 5.",
+        "label": "Standard inspection and office hours",
+        "target": {
+          "kind": "live",
+          "field": "businessHours"
+        }
+      }
+    ],
+    "launchSteps": [
+      {
+        "key": "check_details",
+        "title": "Check your business name, phone, and mailing address",
+        "detail": "These appear on every customer follow-up email the pack sends."
+      },
+      {
+        "key": "sending_address",
+        "title": "Set up the email address your messages come from",
+        "detail": "Automatic follow-up emails stay paused until a sending address is verified.",
+        "doneWhen": {
+          "check": "sending_address"
+        }
+      },
+      {
+        "key": "try_quote_form",
+        "title": "Submit your own main request form once",
+        "detail": "Confirm the submission lands cleanly in Contacts and opens a new tracked job."
+      },
+      {
+        "key": "review_emails",
+        "title": "Read the follow-up emails and tune them to sound like you",
+        "detail": "Follow-ups arrive turned off so nothing goes out before you review them."
+      },
+      {
+        "key": "turn_on_follow_up",
+        "title": "Turn the automatic follow-up on",
+        "detail": "Once on, moving a job to the quoted stage starts the follow-up automatically.",
+        "doneWhen": {
+          "item": "roofing_quote_follow_up",
+          "check": "item_on"
+        }
+      }
+    ],
+    "leadBecomesJob": true,
+    "definitionVersion": 2
+  }
+}
